@@ -1,5 +1,5 @@
 #!/bin/sh
-# Linux Clinic installer — mirrors the install.sh in the linux-clinic repository
+# Linux Clinic installer: mirrors the install.sh in the linux-clinic repository
 # (https://github.com/sudoRmMyLife/linux-clinic). Served from the website so the
 # one-liner works without a GitHub account:
 #   curl -fsSL https://linux-clinic.vercel.app/install.sh | sh
@@ -29,7 +29,7 @@ case "$(uname -m)" in
   *) die "Unsupported CPU architecture: $(uname -m). Please build from source: https://github.com/$REPO" ;;
 esac
 
-say "Linux Clinic — fetching the latest release for $ARCH..."
+say "Linux Clinic: fetching the latest release for $ARCH..."
 
 API_URL="https://api.github.com/repos/$REPO/releases/latest"
 RELEASE_JSON="$(curl -fsSL "$API_URL")" || die "Could not reach GitHub to find the latest release."
