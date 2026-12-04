@@ -196,11 +196,11 @@ export default function ClinicVisit() {
             <p className="doctor-note">
               no account, no sudo, no telemetry. Read the script first if you like.
             </p>
-            <p className="signature">— Dr. Clinic, LOOMDEV</p>
+            <p className="signature">Dr. Clinic, LOOMDEV</p>
           </div>
 
           <p className="rx-small">
-            Also: <code>cargo install clinic</code> ·{" "}
+            Also: crates.io soon ·{" "}
             <a href="https://github.com/sudoRmMyLife/linux-clinic/releases">
               GitHub releases
             </a>{" "}
