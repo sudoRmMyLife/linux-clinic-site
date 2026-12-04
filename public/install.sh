@@ -1,79 +1,92 @@
 #!/bin/sh
-# Linux Clinic installer: mirrors the install.sh in the linux-clinic repository
-# (https://github.com/sudoRmMyLife/linux-clinic). Served from the website so the
-# one-liner works without a GitHub account:
-#   curl -fsSL https://linux-clinic.vercel.app/install.sh | sh
-#
-# What it does: downloads the latest Linux Clinic release for your CPU,
-# installs the `clinic` binary into ~/.local/bin. No sudo, no account.
+# Linux Clinic installer: take your penguin to the vet.
+# Installs the `clinic` binary to ~/.local/bin. No sudo, no telemetry.
+# Usage: curl -fsSL https://linux-clinic.vercel.app/install.sh | sh
 set -eu
 
 REPO="sudoRmMyLife/linux-clinic"
-INSTALL_DIR="${CLINIC_INSTALL_DIR:-$HOME/.local/bin}"
-BIN_NAME="clinic"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'clinic install: %s\n' "$*" >&2; exit 1; }
 
-command -v curl >/dev/null 2>&1 || die "curl is required but not found."
-command -v tar >/dev/null 2>&1 || die "tar is required but not found."
+[ -n "${HOME:-}" ] || die "HOME is not set; set HOME or CLINIC_INSTALL_DIR and retry"
+INSTALL_DIR="${CLINIC_INSTALL_DIR:-$HOME/.local/bin}"
 
-case "$(uname -s)" in
-  Linux) ;;
-  *) die "Linux Clinic currently supports Linux only (detected: $(uname -s))." ;;
+# --- detect architecture ----------------------------------------------------
+arch="$(uname -m)"
+case "$arch" in
+  x86_64|amd64) target="x86_64-unknown-linux-musl" ;;
+  aarch64|arm64) target="aarch64-unknown-linux-musl" ;;
+  *) die "unsupported architecture: $arch (x86_64 and aarch64 are supported)" ;;
 esac
 
-case "$(uname -m)" in
-  x86_64|amd64) ARCH="x86_64" ;;
-  aarch64|arm64) ARCH="aarch64" ;;
-  *) die "Unsupported CPU architecture: $(uname -m). Please build from source: https://github.com/$REPO" ;;
-esac
-
-say "Linux Clinic: fetching the latest release for $ARCH..."
-
-API_URL="https://api.github.com/repos/$REPO/releases/latest"
-RELEASE_JSON="$(curl -fsSL "$API_URL")" || die "Could not reach GitHub to find the latest release."
-
-# Find the tarball asset for this architecture.
-ASSET_URL="$(printf '%s' "$RELEASE_JSON" \
-  | grep -o '"browser_download_url": *"[^"]*"' \
-  | sed 's/.*"\(https[^"]*\)"/\1/' \
-  | grep -i "clinic" \
-  | grep -i "$ARCH" \
-  | grep -i '\.tar\.gz$' \
-  | head -n 1 || true)"
-
-if [ -z "$ASSET_URL" ]; then
-  die "No release asset found for $ARCH yet. Check https://github.com/$REPO/releases or build from source."
+# --- pick a downloader --------------------------------------------------------
+if command -v curl >/dev/null 2>&1; then
+  download() { curl -fsSL --proto '=https' --tlsv1.2 "$1" -o "$2"; }
+elif command -v wget >/dev/null 2>&1; then
+  download() { wget -q "$1" -O "$2"; }
+else
+  die "need curl or wget to download"
 fi
 
-TMPDIR_WORK="$(mktemp -d)"
-trap 'rm -rf "$TMPDIR_WORK"' EXIT INT TERM
+# --- resolve version ----------------------------------------------------------
+version="${CLINIC_VERSION:-}"
+if [ -z "$version" ]; then
+  # Follow the redirect from /releases/latest to learn the tag.
+  if command -v curl >/dev/null 2>&1; then
+    version="$(curl -fsSLI --proto '=https' --tlsv1.2 -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" | sed 's|.*/tag/||')"
+  else
+    version="$(wget -qO- --server-response "https://github.com/$REPO/releases/latest" 2>&1 | grep -i '^  Location:' | tail -1 | sed 's|.*/tag/||;s|[[:space:]]||g')"
+  fi
+fi
+[ -n "$version" ] || die "could not determine the latest release version"
+case "$version" in
+  v[0-9]*.[0-9]*.[0-9]*) ;;
+  *) die "unexpected release version: $version" ;;
+esac
 
-say "Downloading: $ASSET_URL"
-curl -fsSL "$ASSET_URL" -o "$TMPDIR_WORK/clinic.tar.gz" || die "Download failed."
-tar -xzf "$TMPDIR_WORK/clinic.tar.gz" -C "$TMPDIR_WORK" || die "Could not extract the release archive."
+tarball="clinic-$version-$target.tar.gz"
+base="https://github.com/$REPO/releases/download/$version"
 
-# Locate the clinic binary inside the archive.
-BIN_PATH="$(find "$TMPDIR_WORK" -type f -name "$BIN_NAME" | head -n 1 || true)"
-[ -n "$BIN_PATH" ] || die "The release archive did not contain a '$BIN_NAME' binary."
+# --- download -----------------------------------------------------------------
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT INT TERM
 
+say "Downloading Linux Clinic $version ($target)..."
+download "$base/$tarball" "$tmp/$tarball" || die "download failed: $base/$tarball"
+
+# --- verify checksum ----------------------------------------------------------
+download "$base/$tarball.sha256" "$tmp/$tarball.sha256" || die "checksum file missing: $base/$tarball.sha256"
+if command -v sha256sum >/dev/null 2>&1; then
+  (cd "$tmp" && sha256sum -c "$tarball.sha256" >/dev/null) || die "checksum verification failed"
+  say "Checksum verified."
+elif command -v shasum >/dev/null 2>&1; then
+  (cd "$tmp" && shasum -a 256 -c "$tarball.sha256" >/dev/null) || die "checksum verification failed"
+  say "Checksum verified."
+else
+  die "need sha256sum or shasum to verify the download"
+fi
+
+# --- install --------------------------------------------------------------------
+tar -xzf "$tmp/$tarball" -C "$tmp"
+[ -f "$tmp/clinic" ] || die "release tarball did not contain the clinic binary"
 mkdir -p "$INSTALL_DIR"
-cp "$BIN_PATH" "$INSTALL_DIR/$BIN_NAME"
-chmod +x "$INSTALL_DIR/$BIN_NAME"
+install -m 0755 "$tmp/clinic" "$INSTALL_DIR/clinic" 2>/dev/null || {
+  cp "$tmp/clinic" "$INSTALL_DIR/clinic"
+  chmod 0755 "$INSTALL_DIR/clinic"
+}
 
 say ""
-say "Linux Clinic installed to $INSTALL_DIR/$BIN_NAME"
+say "Linux Clinic $version installed to $INSTALL_DIR/clinic"
 
 case ":$PATH:" in
   *":$INSTALL_DIR:"*)
     say "Run your first checkup:  clinic"
     ;;
   *)
-    say "Note: $INSTALL_DIR is not on your PATH yet."
-    say "Add it with:  export PATH=\"$INSTALL_DIR:\$PATH\""
-    say "Then run your first checkup:  clinic"
+    say "Add it to your PATH, then run your first checkup:"
+    say "  export PATH=\"$INSTALL_DIR:\$PATH\""
+    say "  clinic"
+    say "(Add the export line to your ~/.bashrc or ~/.zshrc to keep it.)"
     ;;
 esac
-
-say "The first checkup only examines and explains. Nothing changes until you approve it."
