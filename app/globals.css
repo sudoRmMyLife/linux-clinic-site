@@ -1128,3 +1128,26 @@ h1 {
     transition: none !important;
   }
 }
+
+.faq-list {
+  margin: 28px 0 0;
+  border-top: 2px dashed var(--line);
+}
+
+.faq-item {
+  border-bottom: 2px dashed var(--line);
+  padding: 16px 2px;
+}
+
+.faq-item h3 {
+  font-family: "Fraunces", serif;
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.faq-item p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
