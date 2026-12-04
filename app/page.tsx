@@ -15,6 +15,7 @@ const jsonLd = {
   installUrl: "https://linux-clinic.vercel.app/install.sh",
   license: "https://opensource.org/license/mit",
   isAccessibleForFree: true,
+  softwareVersion: "0.1.1",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -37,6 +38,46 @@ const jsonLd = {
     "Failed systemd service diagnosis",
     "SSH permission and listening-port hygiene checks",
     "Dry-run fixes with trash-based deletion and undo",
+  ],
+};
+
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Is Linux Clinic safe to run on my system?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. Looking changes nothing: the checkup only reads. Every fix is previewed first with the exact command it would run, files go to the trash instead of being deleted, and each fix can be undone. Nothing is removed without your approval.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Which Linux distributions does it support?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Arch, Debian, and Fedora families are covered first, including Ubuntu, Linux Mint, Manjaro, and their relatives. Other distros still get the generic checks for disk, boot, services, and hygiene.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Does it send my data anywhere?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. Linux Clinic has no telemetry, no account, and no network calls. Your health chart is stored only on your own machine.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How do I install and remove it?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Run the one-line installer; it places a single binary in ~/.local/bin with no sudo. To remove it, delete that one file. There is no daemon and nothing else to clean up.",
+      },
+    },
   ],
 };
 
@@ -67,6 +108,10 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
 
       <div className="page">
@@ -141,6 +186,49 @@ export default function Home() {
                   home. The chart stays on your machine.
                 </li>
               </ul>
+            </section>
+
+
+            <section className="faq" aria-labelledby="faq-title">
+              <div className="section-heading">
+                <p className="section-kicker">Questions</p>
+                <h2 id="faq-title">Before you book the checkup</h2>
+              </div>
+              <div className="faq-list">
+                <div className="faq-item">
+                  <h3>Is Linux Clinic safe to run on my system?</h3>
+                  <p>
+                    Yes. Looking changes nothing: the checkup only reads. Every fix
+                    is previewed first with the exact command it would run, files go
+                    to the trash instead of being deleted, and each fix can be
+                    undone. Nothing is removed without your approval.
+                  </p>
+                </div>
+                <div className="faq-item">
+                  <h3>Which Linux distributions does it support?</h3>
+                  <p>
+                    Arch, Debian, and Fedora families are covered first, including
+                    Ubuntu, Linux Mint, Manjaro, and their relatives. Other distros
+                    still get the generic checks for disk, boot, services, and
+                    hygiene.
+                  </p>
+                </div>
+                <div className="faq-item">
+                  <h3>Does it send my data anywhere?</h3>
+                  <p>
+                    No. Linux Clinic has no telemetry, no account, and no network
+                    calls. Your health chart is stored only on your own machine.
+                  </p>
+                </div>
+                <div className="faq-item">
+                  <h3>How do I install and remove it?</h3>
+                  <p>
+                    Run the one-line installer above; it places a single binary in
+                    ~/.local/bin with no sudo. To remove it, delete that one file.
+                    There is no daemon and nothing else to clean up.
+                  </p>
+                </div>
+              </div>
             </section>
 
             <footer className="footer">
