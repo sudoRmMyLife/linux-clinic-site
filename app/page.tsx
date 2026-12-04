@@ -1,0 +1,173 @@
+import ClinicVisit from "@/components/ClinicVisit";
+import Penguin, { PenguinMark } from "@/components/Penguin";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Linux Clinic",
+  alternateName: "clinic",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Linux",
+  description:
+    "A gentle Linux health check and system cleaner that diagnoses disk bloat, slow boot, failed services, and risky settings, explains each finding in plain words, and fixes it with dry-run previews and undo.",
+  url: "https://linux-clinic.vercel.app",
+  downloadUrl: "https://github.com/sudoRmMyLife/linux-clinic/releases",
+  installUrl: "https://linux-clinic.vercel.app/install.sh",
+  license: "https://opensource.org/license/mit",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  author: {
+    "@type": "Person",
+    name: "Mehdi Rajabi",
+    url: "https://github.com/sudoRmMyLife",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "LOOMDEV",
+  },
+  sameAs: ["https://github.com/sudoRmMyLife/linux-clinic"],
+  featureList: [
+    "Linux health score with named reasons",
+    "Disk cleanup for journals, caches, Docker, and build artifacts",
+    "Boot-time diagnosis with plain-language verdicts",
+    "Failed systemd service diagnosis",
+    "SSH permission and listening-port hygiene checks",
+    "Dry-run fixes with trash-based deletion and undo",
+  ],
+};
+
+const steps = [
+  {
+    number: "1",
+    title: "Examine",
+    text: "Clinic looks at disk, boot, services, hygiene, and what changed since last time. Looking changes nothing.",
+  },
+  {
+    number: "2",
+    title: "Explain",
+    text: "Every finding says what it is, why it matters, and what it costs you in space, seconds, or risk.",
+  },
+  {
+    number: "3",
+    title: "Treat gently",
+    text: "You approve each fix after seeing the exact command. If you change your mind, undo puts it back.",
+  },
+];
+
+export default function Home() {
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to the checkup
+      </a>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <div className="page">
+        <header className="topbar">
+          <a className="wordmark" href="#main" aria-label="Linux Clinic home">
+            <PenguinMark className="wordmark-mark" />
+            <span>linux clinic</span>
+          </a>
+          <a className="github-link" href="https://github.com/sudoRmMyLife/linux-clinic">
+            GitHub
+          </a>
+        </header>
+
+        <main className="chart-sheet" id="main">
+          <div className="chart-inner">
+            <ClinicVisit />
+
+            <section className="checkup" aria-labelledby="checkup-title">
+              <div className="section-heading">
+                <p className="section-kicker">Doctor&apos;s notes</p>
+                <h2 id="checkup-title">How a checkup goes</h2>
+              </div>
+
+              <ol className="steps">
+                {steps.map((step) => (
+                  <li className="step" key={step.number}>
+                    <span className="step-number" aria-hidden="true">
+                      {step.number}
+                    </span>
+                    <div>
+                      <h3>{step.title}</h3>
+                      <p>{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="safety-note">
+                <p>
+                  Every fix is previewed first. Deleted files go to the trash, not the
+                  void. Anything can be undone. Your documents are never touched.
+                </p>
+                <p className="margin-note" aria-hidden="true">
+                  this part is my favorite
+                  <svg viewBox="0 0 72 34" focusable="false">
+                    <path d="M68 5C48 8 28 15 10 27M10 27l12-2M10 27l3-11" />
+                  </svg>
+                </p>
+              </div>
+            </section>
+
+            <section className="good-to-know" aria-labelledby="good-to-know-title">
+              <div className="section-heading">
+                <p className="section-kicker">Small print</p>
+                <h2 id="good-to-know-title">Good to know</h2>
+              </div>
+              <ul className="known-list">
+                <li>
+                  <strong>Distros:</strong> Arch, Debian, and Fedora families first.
+                </li>
+                <li>
+                  <strong>Root:</strong> requested only for the specific fix that needs
+                  it, never for the whole checkup.
+                </li>
+                <li>
+                  <strong>Price:</strong> nothing, ever. Linux Clinic is fully free
+                  and open source under the MIT license. No paid tier, no account,
+                  no catch.
+                </li>
+                <li>
+                  <strong>Privacy:</strong> no telemetry, no account, and no phoning
+                  home. The chart stays on your machine.
+                </li>
+              </ul>
+            </section>
+
+            <footer className="footer">
+              <div className="footer-peek" aria-hidden="true">
+                <Penguin mood="thriving" className="footer-penguin" />
+              </div>
+              <div className="footer-copy">
+                <p>
+                  Linux Clinic: free and open source (MIT). Built by Mehdi Rajabi under
+                  LOOMDEV.
+                </p>
+                <p>
+                  <a href="https://github.com/sudoRmMyLife/linux-clinic">
+                    Star or follow along on GitHub
+                  </a>
+                </p>
+              </div>
+              <svg className="footer-prints" viewBox="0 0 180 34" aria-hidden="true" focusable="false">
+                <ellipse cx="28" cy="20" rx="11" ry="6" transform="rotate(-18 28 20)" />
+                <ellipse cx="72" cy="12" rx="11" ry="6" transform="rotate(14 72 12)" />
+                <ellipse cx="116" cy="21" rx="11" ry="6" transform="rotate(-14 116 21)" />
+                <ellipse cx="156" cy="12" rx="11" ry="6" transform="rotate(16 156 12)" />
+              </svg>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
