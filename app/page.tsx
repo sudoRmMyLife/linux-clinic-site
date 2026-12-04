@@ -15,7 +15,7 @@ const jsonLd = {
   installUrl: "https://linux-clinic.vercel.app/install.sh",
   license: "https://opensource.org/license/mit",
   isAccessibleForFree: true,
-  softwareVersion: "0.1.1",
+  softwareVersion: "0.2.0",
   offers: {
     "@type": "Offer",
     price: "0",
