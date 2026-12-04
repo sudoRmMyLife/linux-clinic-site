@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fbf6ec"/>
+  <rect x="54" y="46" width="1092" height="538" rx="28" fill="#fffdf7" stroke="#dcc7a4" stroke-width="3"/>
+  <path d="M120 46v538" stroke="#efb7aa" stroke-width="3"/>
+  <text x="160" y="150" font-family="Georgia, serif" font-size="34" letter-spacing="6" fill="#0e7c6b" font-weight="700">THE VET FOR YOUR LINUX</text>
+  <text x="158" y="248" font-family="Georgia, serif" font-size="82" fill="#34251d" font-weight="700">Your penguin is</text>
+  <text x="158" y="338" font-family="Georgia, serif" font-size="82" fill="#34251d" font-weight="700">not feeling well.</text>
+  <text x="162" y="412" font-family="Verdana, sans-serif" font-size="30" fill="#6f5748">A gentle health check and system cleaner for Linux.</text>
+  <g transform="translate(830 118)">
+    <ellipse cx="150" cy="390" rx="105" ry="16" fill="#34251d" opacity="0.1"/>
+    <path d="M150 20c-72 4-105 68-103 155 2 88 37 167 103 169 66-2 101-81 103-169 2-87-31-151-103-155Z" fill="#263b36" stroke="#34251d" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M150 136c-45 4-63 51-60 110 4 61 27 96 60 96s56-35 60-96c3-59-15-106-60-110Z" fill="#fff7e6" stroke="#34251d" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M150 62c-38 2-54 28-50 58 3 28 23 46 50 46s47-18 50-46c4-30-12-56-50-58Z" fill="#fff7e6" stroke="#34251d" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M104 118c7-8 17-8 24 0M172 118c7-8 17-8 24 0" fill="none" stroke="#34251d" stroke-width="6" stroke-linecap="round"/>
+    <path d="M137 132c9-6 17-6 26 0-5 11-21 11-26 0Z" fill="#e7a13d" stroke="#34251d" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M104 170c8 38 25 57 46 57s38-19 46-57" fill="none" stroke="#0e7c6b" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="188" cy="286" r="17" fill="#fffdf7" stroke="#0e7c6b" stroke-width="6"/>
+    <circle cx="188" cy="286" r="6" fill="#d95d50"/>
+    <path d="M54 42c2 10 4 12 14 14-10 2-12 4-14 14-2-10-4-12-14-14 10-2 12-4 14-14Z" fill="#d95d50"/>
+    <path d="M252 30c2 9 3 11 12 13-9 2-11 3-12 12-2-9-3-10-12-12 9-2 10-4 12-13Z" fill="#0e7c6b"/>
+  </g>
+  <g transform="rotate(-3 300 500)">
+    <rect x="160" y="478" width="330" height="48" rx="8" fill="none" stroke="#d95d50" stroke-width="4"/>
+    <text x="325" y="511" text-anchor="middle" font-family="Verdana, sans-serif" font-size="24" letter-spacing="3" fill="#d95d50" font-weight="700">DRY-RUN FIRST · UNDO ALWAYS</text>
+  </g>
+</svg>
