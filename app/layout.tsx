@@ -5,7 +5,7 @@ import "./globals.css";
 
 const siteUrl = "https://linux-clinic.vercel.app";
 const description =
-  "Linux Clinic is a gentle Linux health check and system cleaner: it diagnoses disk bloat, slow boot, failed services, and risky settings, explains each finding in plain words, and fixes it with dry-run previews and undo. Free disk space, speed up Linux boot, and keep your system feeling well.";
+  "Linux Clinic is a free, open-source Linux health check and system cleaner: it diagnoses disk bloat, slow boot, failed services, and risky settings, explains each finding in plain words, and fixes it with dry-run previews and undo. Free disk space, speed up Linux boot, and keep your system feeling well.";
 
 export const viewport: Viewport = {
   themeColor: "#fbf6ec",
