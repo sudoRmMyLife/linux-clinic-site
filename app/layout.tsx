@@ -14,7 +14,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Linux Clinic — a gentle health check & system cleaner for Linux",
+  title: "Linux Clinic: a gentle health check & system cleaner for Linux",
   description,
   keywords: [
     "linux health check",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: "Linux Clinic",
-    title: "Linux Clinic — a gentle health check & system cleaner for Linux",
+    title: "Linux Clinic: a gentle health check & system cleaner for Linux",
     description,
     images: [
       {
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Linux Clinic — a gentle health check & system cleaner for Linux",
+    title: "Linux Clinic: a gentle health check & system cleaner for Linux",
     description,
     images: ["/og.png"],
   },
