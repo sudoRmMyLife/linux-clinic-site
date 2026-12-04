@@ -60,6 +60,9 @@ export const metadata: Metadata = {
     description,
     images: ["/og.png"],
   },
+  verification: {
+    google: "MViAAldXixXn1V8Tz3L_J9z0HPUJpx5N10Ba6gU2h9c",
+  },
   robots: {
     index: true,
     follow: true,
