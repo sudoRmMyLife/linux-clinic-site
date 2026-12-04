@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     description,
     images: [
       {
-        url: "/og.svg",
+        url: "/og.png",
         width: 1200,
         height: 630,
         alt: "Linux Clinic: Your penguin is not feeling well. A gentle health check for Linux.",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Linux Clinic — a gentle health check & system cleaner for Linux",
     description,
-    images: ["/og.svg"],
+    images: ["/og.png"],
   },
   robots: {
     index: true,
