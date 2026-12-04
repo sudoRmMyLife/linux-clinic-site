@@ -242,6 +242,16 @@ h1 {
   text-transform: uppercase;
 }
 
+.stamp-teal {
+  display: block;
+  width: fit-content;
+  margin: 16px 0 0 8px;
+  transform: rotate(2deg);
+  border-color: var(--teal);
+  outline-color: var(--teal);
+  color: var(--teal-dark);
+}
+
 .hero-link-row {
   display: flex;
   flex-wrap: wrap;
@@ -280,12 +290,18 @@ h1 {
   border-radius: 48% 52% 50% 50%;
 }
 
+.penguin-art {
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-mask-image: radial-gradient(ellipse 64% 62% at 50% 46%, black 46%, transparent 94%);
+  mask-image: radial-gradient(ellipse 64% 62% at 50% 46%, black 46%, transparent 94%);
+}
+
 .hero-penguin {
   position: relative;
   z-index: 1;
   width: min(330px, 78vw);
   height: auto;
-  filter: drop-shadow(0 16px 18px rgba(52, 37, 29, 0.1));
 }
 
 .speech-bubble {
