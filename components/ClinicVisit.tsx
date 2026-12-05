@@ -200,7 +200,9 @@ export default function ClinicVisit() {
           </div>
 
           <p className="rx-small">
-            Also: crates.io soon ·{" "}
+            Also:{" "}
+            <a href="https://crates.io/crates/clinic">cargo install clinic</a>
+            {" "}·{" "}
             <a href="https://github.com/sudoRmMyLife/linux-clinic/releases">
               GitHub releases
             </a>{" "}
