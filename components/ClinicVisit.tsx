@@ -5,6 +5,40 @@ import Penguin, { type PenguinMood } from "./Penguin";
 
 const INSTALL_COMMAND = "curl -fsSL https://linux-clinic.vercel.app/install.sh | sh";
 
+type InstallMethod = {
+  id: string;
+  label: string;
+  command: string;
+  note: string;
+};
+
+const INSTALL_METHODS: InstallMethod[] = [
+  {
+    id: "oneliner",
+    label: "One-liner",
+    command: INSTALL_COMMAND,
+    note: "Prefer to look first? The script is short, readable, and only installs the binary.",
+  },
+  {
+    id: "cargo",
+    label: "Cargo",
+    command: "cargo install clinic",
+    note: "Builds from crates.io. Needs a Rust toolchain, nothing else.",
+  },
+  {
+    id: "packages",
+    label: ".deb / .rpm",
+    command: "sudo apt install ./linux-clinic.deb",
+    note: "Native packages ship with the weekly release on GitHub. Grab the file for your distro, then install it like this.",
+  },
+  {
+    id: "aur",
+    label: "AUR",
+    command: "yay -S linux-clinic",
+    note: "The PKGBUILD lives in the repo under packaging/ while the AUR submission is on its way.",
+  },
+];
+
 type Symptom = {
   id: string;
   complaint: string;
@@ -84,6 +118,8 @@ function Tick() {
 export default function ClinicVisit() {
   const [treated, setTreated] = useState<string[]>([]);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "manual">("idle");
+  const [methodId, setMethodId] = useState("oneliner");
+  const method = INSTALL_METHODS.find((m) => m.id === methodId) ?? INSTALL_METHODS[0];
   const commandRef = useRef<HTMLElement | null>(null);
 
   const count = treated.length;
@@ -104,7 +140,7 @@ export default function ClinicVisit() {
 
   async function copyCommand() {
     try {
-      await navigator.clipboard.writeText(INSTALL_COMMAND);
+      await navigator.clipboard.writeText(method.command);
       setCopyStatus("copied");
     } catch {
       const node = commandRef.current;
@@ -121,94 +157,107 @@ export default function ClinicVisit() {
 
   return (
     <>
-      <section className="hero" aria-labelledby="page-title">
+      <section className="hero2" aria-labelledby="page-title">
         <div className="visit-meta" aria-label="Visit details">
           <span>Patient chart</span>
           <span>First checkup</span>
         </div>
 
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <p className="eyebrow">The vet for your Linux</p>
-            <h1 id="page-title">Your penguin is not feeling well.</h1>
-            <p className="lead">
-              Linux Clinic gives your system a checkup, explains what&apos;s wrong in
-              plain words, and fixes it gently. Nothing changes without your okay.
-            </p>
-            <p className="stamp" aria-label="Dry-run first. Undo always.">
-              Dry-run first · Undo always
-            </p>
-            <p className="stamp stamp-teal" aria-label="Fully free and open source.">
-              100% free · Fully open source
-            </p>
-            <p className="hero-link-row">
-              <a className="text-link" href="#prescription">
-                See the prescription
-              </a>
-            </p>
-          </div>
-
-          <div className="patient-scene">
-            <div className="exam-ring" aria-hidden="true" />
-            <p className="speech-bubble" aria-live="polite">
-              {SPEECH[count]}
-            </p>
-            <Penguin mood={mood} className="hero-penguin" />
-            <svg className="footprints" viewBox="0 0 180 34" aria-hidden="true" focusable="false">
-              <ellipse cx="28" cy="20" rx="11" ry="6" transform="rotate(-18 28 20)" />
-              <ellipse cx="72" cy="12" rx="11" ry="6" transform="rotate(14 72 12)" />
-              <ellipse cx="116" cy="21" rx="11" ry="6" transform="rotate(-14 116 21)" />
-              <ellipse cx="156" cy="12" rx="11" ry="6" transform="rotate(16 156 12)" />
+        <p className="hero2-kicker">the vet for your linux, est. 2026</p>
+        <h1 id="page-title" className="hero2-title">
+          <span className="hero2-line1">Your penguin is</span>
+          <span className="hero2-underline">
+            not feeling well.
+            <svg viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M4 13 C 60 6, 120 15, 180 9 S 290 7, 316 11" fill="none" stroke="#c24936" strokeWidth="5" strokeLinecap="round" />
+              <path d="M10 17 C 90 12, 210 16, 300 14" fill="none" stroke="#c24936" strokeWidth="2.5" strokeLinecap="round" opacity="0.55" />
             </svg>
-          </div>
-        </div>
-      </section>
+          </span>
+        </h1>
+        <p className="hero2-lead">
+          A gentle health check for Linux: 22 checks, a plain-words diagnosis, and
+          fixes that always ask first. Nothing changes without your okay.
+        </p>
 
-      <section className="prescription" id="prescription" aria-labelledby="prescription-title">
-        <div className="rx-pad">
-          <div className="rx-head">
-            <span className="rx-mark" aria-hidden="true">
-              Rx
-            </span>
-            <div>
-              <h2 id="prescription-title">The prescription</h2>
-              <p>Take one checkup, daily as needed:</p>
+        <div className="rx2-wrap" id="prescription">
+          <span className="tape tape-a" aria-hidden="true" />
+          <span className="tape tape-b" aria-hidden="true" />
+          <p className="rx2-annot" aria-hidden="true">
+            start here, takes a minute
+            <svg viewBox="0 0 70 44" focusable="false">
+              <path d="M4 6 C 26 4, 48 12, 60 32 M60 32 l-13 -3 M60 32 l-3 -13" fill="none" stroke="#c24936" strokeWidth="3.5" strokeLinecap="round" />
+            </svg>
+          </p>
+          <p className="rx2-stamp" aria-hidden="true">100% FREE</p>
+
+          <div className="rx2-pad">
+            <div className="rx2-bar">
+              <div className="rx2-tabs" role="tablist" aria-label="Install method">
+                {INSTALL_METHODS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={m.id === methodId}
+                    className={`rx2-tab${m.id === methodId ? " is-on" : ""}`}
+                    onClick={() => setMethodId(m.id)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <span className="rx2-mark" aria-hidden="true">Rx</span>
             </div>
-            <span className="rx-for">for one Linux system</span>
-          </div>
 
-          <div className="command-row">
-            <code className="install-command" ref={commandRef}>
-              {INSTALL_COMMAND}
-            </code>
-            <button className="copy-stamp" type="button" onClick={copyCommand}>
-              {copyStatus === "copied" ? "Copied" : "Copy"}
-            </button>
-          </div>
-          <p className="copy-status" role="status" aria-live="polite">
-            {copyStatus === "copied" &&
-              "Copied. Paste it in a terminal when you are ready."}
-            {copyStatus === "manual" &&
-              "Copy did not work here, so the command is selected for you."}
-          </p>
-
-          <div className="rx-notes">
-            <p className="doctor-note">
-              no account, no sudo, no telemetry. Read the script first if you like.
+            <div className="rx2-term">
+              <span className="rx2-prompt" aria-hidden="true">$</span>
+              <code className="rx2-command" ref={commandRef}>{method.command}</code>
+              <span className="rx2-caret" aria-hidden="true" />
+              <button className="rx2-copy" type="button" onClick={copyCommand}>
+                {copyStatus === "copied" ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <p className="copy-status rx2-status" role="status" aria-live="polite">
+              {copyStatus === "copied" && "Copied. Paste it in a terminal when you are ready."}
+              {copyStatus === "manual" && "Copy did not work here, so the command is selected for you."}
             </p>
-            <p className="signature">Dr. Clinic, LOOMDEV</p>
+
+            <div className="rx2-notes">
+              <span><span className="tick-mark" aria-hidden="true">✓</span>Single static binary</span>
+              <span><span className="tick-mark" aria-hidden="true">✓</span>No account, no telemetry</span>
+              <span><span className="tick-mark" aria-hidden="true">✓</span>Works offline</span>
+            </div>
+            <p className="rx2-method-note">{method.note}</p>
+            <p className="rx2-small">
+              <a href="https://crates.io/crates/clinic">crates.io</a>
+              {" · "}
+              <a href="https://github.com/sudoRmMyLife/linux-clinic/releases">GitHub releases</a>
+              {" · "}
+              <a href="/install.sh">read the install script</a>
+            </p>
           </div>
 
-          <p className="rx-small">
-            Also:{" "}
-            <a href="https://crates.io/crates/clinic">cargo install clinic</a>
-            {" "}·{" "}
-            <a href="https://github.com/sudoRmMyLife/linux-clinic/releases">
-              GitHub releases
-            </a>{" "}
-            · <a href="/install.sh">read the install script</a>
-          </p>
+          <div className="hero2-patient">
+            <p className="hero2-bubble" aria-live="polite">{SPEECH[count]}</p>
+            <svg className="hero2-ring" viewBox="0 0 260 260" aria-hidden="true" focusable="false">
+              <path d="M130 8 C 200 10, 252 62, 250 130 C 248 200, 196 250, 128 252 C 60 250, 10 198, 10 128 C 10 60, 62 10, 130 8" fill="none" stroke="#b07d2b" strokeWidth="3" strokeDasharray="7 9" strokeLinecap="round" />
+            </svg>
+            <Penguin mood={mood} className="hero2-penguin" />
+          </div>
         </div>
+
+        <ul className="hero2-chips" aria-label="Highlights">
+          <li><strong>22</strong> checks</li>
+          <li><strong>0–100</strong> health score</li>
+          <li>Dry-run first</li>
+          <li>Undo always</li>
+          <li>Free &amp; open source</li>
+        </ul>
+
+        <p className="hero2-strip">
+          <span>Runs on <strong>Arch · Debian · Ubuntu · Fedora · openSUSE · Alpine</strong></span>
+          <a className="text-link" href="#symptoms">Try a checkup below</a>
+        </p>
       </section>
 
       <section className="symptoms" id="symptoms" aria-labelledby="symptoms-title">
