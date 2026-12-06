@@ -15,7 +15,7 @@ const jsonLd = {
   installUrl: "https://linux-clinic.vercel.app/install.sh",
   license: "https://opensource.org/license/mit",
   isAccessibleForFree: true,
-  softwareVersion: "0.2.0",
+  softwareVersion: "0.3.0",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -59,7 +59,7 @@ const faqLd = {
       name: "Which Linux distributions does it support?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Arch, Debian, and Fedora families are covered first, including Ubuntu, Linux Mint, Manjaro, and their relatives. Other distros still get the generic checks for disk, boot, services, and hygiene.",
+        text: "Arch, Debian, Fedora, SUSE, and Alpine families get full coverage, including Ubuntu, Linux Mint, Manjaro, openSUSE, and their relatives. Other distros still get the generic checks for disk, boot, services, and hygiene.",
       },
     },
     {
@@ -120,9 +120,14 @@ export default function Home() {
             <PenguinMark className="wordmark-mark" />
             <span>linux clinic</span>
           </a>
-          <a className="github-link" href="https://github.com/sudoRmMyLife/linux-clinic">
-            GitHub
-          </a>
+          <nav className="docs-topnav" aria-label="Site">
+            <a className="docs-topnav-current" href="/docs">
+              Docs
+            </a>
+            <a className="github-link" href="https://github.com/sudoRmMyLife/linux-clinic">
+              GitHub
+            </a>
+          </nav>
         </header>
 
         <main className="chart-sheet" id="main">
@@ -170,7 +175,8 @@ export default function Home() {
               </div>
               <ul className="known-list">
                 <li>
-                  <strong>Distros:</strong> Arch, Debian, and Fedora families first.
+                  <strong>Distros:</strong> Arch, Debian, Fedora, SUSE, and Alpine
+                  families, with generic checks elsewhere.
                 </li>
                 <li>
                   <strong>Root:</strong> requested only for the specific fix that needs
@@ -207,10 +213,12 @@ export default function Home() {
                 <div className="faq-item">
                   <h3>Which Linux distributions does it support?</h3>
                   <p>
-                    Arch, Debian, and Fedora families are covered first, including
-                    Ubuntu, Linux Mint, Manjaro, and their relatives. Other distros
-                    still get the generic checks for disk, boot, services, and
-                    hygiene.
+                    Arch, Debian, Fedora, SUSE, and Alpine families get full
+                    coverage, including Ubuntu, Linux Mint, Manjaro, openSUSE, and
+                    their relatives. Other distros still get the generic checks
+                    for disk, boot, services, and hygiene. The{" "}
+                    <a href="/docs#distros">handbook</a> lists what each family
+                    gets.
                   </p>
                 </div>
                 <div className="faq-item">
@@ -241,6 +249,7 @@ export default function Home() {
                   LOOMDEV.
                 </p>
                 <p>
+                  <a href="/docs">Read the handbook</a> ·{" "}
                   <a href="https://github.com/sudoRmMyLife/linux-clinic">
                     Star or follow along on GitHub
                   </a>
