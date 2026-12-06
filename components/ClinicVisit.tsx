@@ -145,6 +145,9 @@ export default function ClinicVisit() {
               <a className="text-link" href="#prescription">
                 See the prescription
               </a>
+              <a className="text-link" href="/docs">
+                Read the handbook
+              </a>
             </p>
           </div>
 
