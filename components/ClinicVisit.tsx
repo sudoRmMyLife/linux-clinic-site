@@ -257,6 +257,7 @@ export default function ClinicVisit() {
         <p className="hero2-strip">
           <span>Runs on <strong>Arch · Debian · Ubuntu · Fedora · openSUSE · Alpine</strong></span>
           <a className="text-link" href="#symptoms">Try a checkup below</a>
+          <a className="text-link" href="/docs">Read the handbook</a>
         </p>
       </section>
 
