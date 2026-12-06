@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
