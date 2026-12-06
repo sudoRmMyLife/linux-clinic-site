@@ -1,0 +1,963 @@
+import type { Metadata } from "next";
+import CopyLine from "@/components/CopyLine";
+import Penguin, { PenguinMark } from "@/components/Penguin";
+
+export const metadata: Metadata = {
+  title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
+  description:
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+  alternates: { canonical: "/docs" },
+  openGraph: {
+    type: "article",
+    url: "https://linux-clinic.vercel.app/docs",
+    siteName: "Linux Clinic",
+    title: "Linux Clinic docs: the clinic handbook",
+    description:
+      "Install, commands, safety model, health score, checks, configuration, and JSON for scripts. The handbook for the Linux doctor in your terminal.",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Linux Clinic: Your penguin is not feeling well. A gentle health check for Linux.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Linux Clinic docs: the clinic handbook",
+    description:
+      "Install, commands, safety, score, checks, configuration, and JSON. The handbook for Linux Clinic.",
+    images: ["/og.png"],
+  },
+};
+
+const REPO = "https://github.com/sudoRmMyLife/linux-clinic";
+const JSON_CONTRACT = `${REPO}/blob/main/docs/JSON.md`;
+const CHECKS_GUIDE = `${REPO}/blob/main/CHECKS.md`;
+const TOOLS_GUIDE = `${REPO}/blob/main/docs/tools.md`;
+const MAN_PAGE = `${REPO}/blob/main/docs/clinic.1`;
+const PACKAGING = `${REPO}/blob/main/packaging/README.md`;
+const CHANGELOG = `${REPO}/blob/main/CHANGELOG.md`;
+
+const CONTENTS = [
+  { id: "install", num: "01", label: "Install" },
+  { id: "first-checkup", num: "02", label: "Your first checkup" },
+  { id: "commands", num: "03", label: "Commands" },
+  { id: "safety", num: "04", label: "The safety model" },
+  { id: "score", num: "05", label: "The health score" },
+  { id: "checks", num: "06", label: "What it checks" },
+  { id: "tools", num: "07", label: "Vitals, logs, net" },
+  { id: "configuration", num: "08", label: "Configuration" },
+  { id: "json", num: "09", label: "JSON for scripts" },
+  { id: "distros", num: "10", label: "Distros and requirements" },
+  { id: "troubleshooting", num: "11", label: "Troubleshooting" },
+  { id: "files", num: "12", label: "Files and exit codes" },
+];
+
+const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
+  {
+    cmd: "clinic",
+    what: "Opens the interactive checkup on a terminal. When output is piped, the text report prints instead.",
+  },
+  {
+    cmd: "clinic check",
+    what: "Runs a checkup and prints the report. Looking changes nothing; a local snapshot is saved so the next run can show what changed.",
+    flags: "--json · --flex · --demo",
+  },
+  {
+    cmd: "clinic fix <id>",
+    what: "Previews one fix with its exact commands, asks, then applies it and rescans so you see the score before and after. An unknown id suggests the closest current one.",
+    flags: "--dry-run · --yes",
+  },
+  {
+    cmd: "clinic fix --all-safe",
+    what: "Applies every fix marked safe. All previews print before anything runs, and irreversible steps are never part of a safe plan.",
+    flags: "--dry-run · --yes",
+  },
+  {
+    cmd: "clinic undo",
+    what: "Reverses the last applied fix from the undo log: trashed files come back, permissions return, and steps that cannot be reversed say so plainly.",
+  },
+  {
+    cmd: "clinic card",
+    what: "Writes a shareable SVG report card with your penguin mood, category bars, and top findings.",
+    flags: "--term · --out <path> · --demo",
+  },
+  {
+    cmd: "clinic vitals",
+    what: "How the machine is doing right now: processor, memory, load, pressure, temperatures, and top processes, with a plain-language overall read.",
+    flags: "--json · --top <n> · --sample-ms <n>",
+  },
+  {
+    cmd: "clinic logs",
+    what: "Recent system errors from the journal, grouped so repeats count once, each group with a sample line, a hint, and a suggested command that is printed, never run.",
+    flags: '--json · --since "7 days ago" · --unit <unit> · --limit <n>',
+  },
+  {
+    cmd: "clinic net",
+    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read. Sends no traffic and does no name lookups.",
+    flags: "--json · --all · --limit <n>",
+  },
+  {
+    cmd: "clinic space",
+    what: "Where the disk space went: filesystem totals, the biggest folders explained, the largest files, and bytes grouped by kind. Read-only, links unfollowed, one filesystem unless you ask for more. New on main, next release.",
+    flags: "--json · --top <n> · --cross-filesystems",
+  },
+  {
+    cmd: "clinic boot",
+    what: "How the last boot went and where the time went: the phase split with shares, the slowest units explained in plain words, the critical chain, and failed units. Partial totals are called partial in containers and virtual machines. New on main, next release.",
+    flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic services",
+    what: "What is running, and what each service does: running services explained in plain words, memory and processor use where systemd accounting reports it, enabled-but-stopped services read as on-demand rather than broken, and failed services named. New on main, next release.",
+    flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic completions",
+    what: "Prints a shell completion script for bash, zsh, or fish, generated from the binary's own command definition. The native packages install the same scripts where each shell looks for them.",
+    flags: "bash · zsh · fish",
+  },
+  {
+    cmd: "clinic config",
+    what: "Shows the effective configuration: files loaded, ignored checks, trash directory, scaled score weights, and thresholds.",
+    flags: "--init writes a starter file",
+  },
+  {
+    cmd: "clinic demo",
+    what: "The full interactive checkup with demo data. Nothing on your disk is scanned or changed. Good for a first look and for screenshots.",
+  },
+];
+
+const SCORE_ROWS: { area: string; weight: number; covers: string }[] = [
+  { area: "Disk pressure", weight: 25, covers: "Filesystem and inode fullness, drive health" },
+  { area: "Boot time", weight: 20, covers: "Slow boot units with safe-to-disable verdicts" },
+  { area: "Failed services", weight: 20, covers: "Failed units and timers that never fire" },
+  { area: "Reclaimable junk", weight: 15, covers: "Space that safe fixes can free" },
+  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, battery, time settings" },
+  { area: "Package freshness", weight: 10, covers: "Pending updates, orphans, reboot pending" },
+];
+
+const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[] = [
+  {
+    family: "Disk",
+    checks: [
+      { id: "disk-pressure", what: "Filesystem and inode fullness, per mount." },
+      { id: "journal-size", what: "systemd journal size, with a vacuum fix that asks first." },
+      { id: "docker-space", what: "Dangling images, build cache, and unused volumes. Running containers and named volumes stay untouched." },
+      { id: "dev-artifacts", what: "Idle node_modules, target, and .venv graveyards in projects nobody has touched." },
+      { id: "cache-hogs", what: "Oversized folders under ~/.cache, sized before anything moves." },
+      { id: "old-kernels", what: "Old kernels with their module and header packages. The running kernel and a fallback always stay; a newer kernel waiting for a reboot is never removed." },
+      { id: "smart-health", what: "Drive health from SMART data: failing verdicts, bad sectors, SSD wear, temperature. Report only, with backup guidance." },
+      { id: "trash", what: "Trash size and age. Emptying old items asks first and says it is permanent." },
+      { id: "core-dumps", what: "systemd core dumps taking space." },
+      { id: "giant-files", what: "Giant untouched files. Report only; your files are yours to judge." },
+    ],
+  },
+  {
+    family: "Boot and services",
+    checks: [
+      { id: "boot-blame", what: "Slow boot units translated into verdicts, like a printer service on a machine with no printer." },
+      { id: "failed-units", what: "Failed systemd units, system and user, with the last error line and a likely fix." },
+      { id: "timers", what: "Timers that will never fire: broken unit files, enabled but not running, no next run, or firing a missing service." },
+      { id: "reboot-required", what: "A kernel or library update is installed and a reboot is still pending." },
+    ],
+  },
+  {
+    family: "Hygiene",
+    checks: [
+      { id: "ssh-perms", what: "SSH key and config permissions, with the lock-down fix shown first." },
+      { id: "world-writable", what: "World-writable paths under your home directory." },
+      { id: "ports", what: "Listening ports inventory with risky-exposure warnings, TCP and UDP." },
+      { id: "battery-health", what: "Full-charge capacity against design capacity. Worn batteries below 80 percent are flagged in plain words. Report only." },
+      { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
+    ],
+  },
+  {
+    family: "Packages",
+    checks: [
+      { id: "packages", what: "Package cache, orphaned packages, and pending updates, per distro family." },
+      { id: "app-packages", what: "Old snap revisions, unused flatpak runtimes, and leftover flatpak app data." },
+      { id: "distro-eol", what: "A release past its support end date, or within 90 days of it, so the upgrade can be planned instead of rushed." },
+    ],
+  },
+];
+
+function SectionHead({ num, kicker, title, id }: { num: string; kicker: string; title: string; id: string }) {
+  return (
+    <div className="docs-section-head">
+      <p className="docs-section-num" aria-hidden="true">
+        {num}
+      </p>
+      <div>
+        <p className="section-kicker">{kicker}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+      </div>
+    </div>
+  );
+}
+
+export default function Docs() {
+  return (
+    <>
+      <a className="skip-link" href="#docs-main">
+        Skip to the handbook
+      </a>
+      <div className="page">
+        <header className="topbar">
+          <a className="wordmark" href="/" aria-label="Linux Clinic home">
+            <PenguinMark className="wordmark-mark" />
+            <span>linux clinic</span>
+          </a>
+          <nav className="docs-topnav" aria-label="Site">
+            <a className="docs-topnav-current" href="/docs" aria-current="page">
+              Docs
+            </a>
+            <a className="github-link" href={REPO}>
+              GitHub
+            </a>
+          </nav>
+        </header>
+
+        <main className="chart-sheet" id="docs-main">
+          <div className="chart-inner docs-inner">
+            <div className="visit-meta" aria-label="Handbook details">
+              <span>Clinic handbook</span>
+              <span>clinic 0.3.0</span>
+            </div>
+
+            <section className="docs-hero" aria-labelledby="docs-title">
+              <p className="eyebrow">The handbook</p>
+              <h1 id="docs-title" className="docs-h1">
+                How the clinic works.
+              </h1>
+              <p className="lead">
+                Everything a patient, or a script, needs to know: install, commands,
+                the safety model, the score, all 22 checks, configuration, and the
+                JSON contract. The short version lives in <code>clinic --help</code>;
+                the full manual page ships with the native packages as{" "}
+                <code>man clinic</code>.
+              </p>
+              <p className="stamp" aria-label="Dry-run first. Undo always.">
+                Dry-run first · Undo always
+              </p>
+            </section>
+
+            <div className="docs-layout">
+              <aside className="docs-rail" aria-label="Handbook contents">
+                <p className="docs-rail-title">Chart contents</p>
+                <ol className="docs-rail-list">
+                  {CONTENTS.map((item) => (
+                    <li key={item.id}>
+                      <a href={`#${item.id}`}>
+                        <span className="docs-rail-num">{item.num}</span>
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <p className="docs-rail-note">
+                  Looking for the field-by-field JSON contract? It lives in{" "}
+                  <a href={JSON_CONTRACT}>docs/JSON.md</a> in the repository and is
+                  the canonical version.
+                </p>
+              </aside>
+
+              <div className="docs-body">
+                <section className="docs-section" id="install" aria-labelledby="install-title">
+                  <SectionHead num="01" kicker="The prescription" title="Install" id="install" />
+                  <p>
+                    The one-line installer downloads the right static build for your
+                    machine (x86_64 or aarch64), verifies its SHA-256 checksum, and
+                    puts a single binary in <code>~/.local/bin</code>. No sudo, no
+                    account, no GitHub login. The script is short;{" "}
+                    <a href="/install.sh">read it first</a> if you like. It never
+                    calls the GitHub API, so rate limits cannot break an install.
+                  </p>
+                  <CopyLine command="curl -fsSL https://linux-clinic.vercel.app/install.sh | sh" />
+                  <h3>Other routes</h3>
+                  <ul className="docs-list">
+                    <li>
+                      <strong>Cargo:</strong> <code>cargo install clinic</code> builds
+                      from crates.io. Needs a Rust toolchain.
+                    </li>
+                    <li>
+                      <strong>GitHub releases:</strong> tarballs for both
+                      architectures on the{" "}
+                      <a href={`${REPO}/releases`}>releases page</a>, each with a
+                      checksum file. Release builds also attach the .deb and .rpm
+                      next to the tarballs.
+                    </li>
+                    <li>
+                      <strong>Native packages:</strong> definitions for Debian and
+                      Ubuntu (.deb), Fedora and RHEL (.rpm), and Arch (a PKGBUILD
+                      under <code>packaging/aur/</code>) live in the repository. The
+                      AUR submission itself is still pending the maintainer account,
+                      so Arch users build from the PKGBUILD for now. Build steps
+                      are in <a href={PACKAGING}>packaging/README.md</a>.
+                    </li>
+                  </ul>
+                  <p>
+                    To remove the clinic, delete the one binary. There is no daemon
+                    and nothing else to clean up. Your config, trash, and undo log
+                    stay in your home directory until you remove them.
+                  </p>
+                  <div className="docs-note">
+                    <span className="docs-note-label">doctor&apos;s note</span>
+                    <p>
+                      A checkup needs no root. Individual fixes that touch system
+                      areas ask for sudo at that moment, with the exact command
+                      shown first. The clinic itself always runs as you.
+                    </p>
+                  </div>
+                </section>
+
+                <section className="docs-section" id="first-checkup" aria-labelledby="first-checkup-title">
+                  <SectionHead num="02" kicker="First visit" title="Your first checkup" id="first-checkup" />
+                  <CopyLine command="clinic" />
+                  <p>
+                    On a terminal, <code>clinic</code> opens the interactive
+                    checkup: your penguin, the health score with its category
+                    breakdown, findings grouped by family, and a diagnosis pane for
+                    each one. Looking changes nothing. A fix is always previewed
+                    first, and after applying one the clinic rescans and shows the
+                    score before and after.
+                  </p>
+                  <div className="docs-table-wrap">
+                    <table className="docs-table">
+                      <caption className="sr-only">Keys in the interactive checkup</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Key</th>
+                          <th scope="col">What it does</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row"><code>↑↓</code> or <code>jk</code></th><td>Move through findings</td></tr>
+                        <tr><th scope="row"><code>Tab</code></th><td>Switch panes</td></tr>
+                        <tr><th scope="row"><code>Enter</code></th><td>Preview the fix for the selected finding</td></tr>
+                        <tr><th scope="row"><code>u</code></th><td>Undo the last applied fix</td></tr>
+                        <tr><th scope="row"><code>r</code></th><td>Rescan</td></tr>
+                        <tr><th scope="row"><code>?</code></th><td>Help</td></tr>
+                        <tr><th scope="row"><code>q</code></th><td>Quit</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>
+                    Prefer text? <code>clinic check</code> prints the same report
+                    and saves a local snapshot, so the next run can tell you what
+                    changed: disk growth, newly enabled services, new listeners,
+                    score movement. Want to look without scanning your machine at
+                    all? <code>clinic demo</code> runs the full interface on demo
+                    data, and <code>clinic check --demo</code> prints the demo
+                    report.
+                  </p>
+                  <CopyLine command="clinic check" />
+                  <CopyLine command="clinic fix <id> --dry-run" label="Copy command: clinic fix, dry run" />
+                  <p>
+                    The dry run prints the exact commands a fix would run and
+                    changes nothing. It is the safest way to meet a finding you do
+                    not recognize yet.
+                  </p>
+                </section>
+
+                <section className="docs-section" id="commands" aria-labelledby="commands-title">
+                  <SectionHead num="03" kicker="The instrument tray" title="Commands" id="commands" />
+                  <p>
+                    One global flag works everywhere: <code>--config &lt;path&gt;</code>{" "}
+                    picks a specific config file instead of the default locations.
+                    Every command answers <code>--help</code> with its flags.
+                  </p>
+                  <div className="docs-table-wrap">
+                    <table className="docs-table docs-commands">
+                      <caption className="sr-only">All clinic commands</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Command</th>
+                          <th scope="col">What it does</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {COMMANDS.map((row) => (
+                          <tr key={row.cmd}>
+                            <th scope="row">
+                              <code>{row.cmd}</code>
+                              {row.flags && <span className="docs-flags">{row.flags}</span>}
+                            </th>
+                            <td>{row.what}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>
+                    Two sharing shortcuts: <code>clinic check --flex</code> prints a
+                    one-line score summary made for posts and chat, and{" "}
+                    <code>clinic card --term</code> prints a compact text card.
+                    Need a PNG from the SVG card?{" "}
+                    <code>rsvg-convert clinic-card.svg -o clinic-card.png</code>.
+                  </p>
+                </section>
+
+                <section className="docs-section" id="safety" aria-labelledby="safety-title">
+                  <SectionHead num="04" kicker="House rules" title="The safety model" id="safety" />
+                  <p>
+                    A tool that removes files and disables services has to earn
+                    trust on every run. These rules are enforced by the fix
+                    executor, not just promised in prose, and each one is covered
+                    by tests.
+                  </p>
+                  <ul className="docs-stamps" aria-label="Safety rules at a glance">
+                    <li className="stamp">Preview first</li>
+                    <li className="stamp stamp-teal">Trash, not delete</li>
+                    <li className="stamp">Undo recorded</li>
+                  </ul>
+                  <ul className="docs-list">
+                    <li>
+                      <strong>Dry-run first.</strong> Every fix shows the exact
+                      commands before anything runs. Bulk fixes print every
+                      preview before asking. <code>--yes</code> skips the prompt,
+                      never the preview.
+                    </li>
+                    <li>
+                      <strong>Deletions go to trash</strong> with restore metadata,
+                      in the freedesktop trash layout. The one exception is
+                      emptying trash items older than 30 days, which asks first
+                      and says it is permanent.
+                    </li>
+                    <li>
+                      <strong>Undo what can be undone, say so when it cannot.</strong>{" "}
+                      Each applied fix lands in an undo log before it is needed.
+                      A few treatments are permanent by nature (vacuuming old
+                      journal entries, cleaning package caches, removing old
+                      kernels); those always ask first, carry a warning, and are
+                      recorded honestly. If a step fails mid-fix, completed steps
+                      roll back.
+                    </li>
+                    <li>
+                      <strong>Safe means reversible.</strong> The executor refuses
+                      a plan marked safe if it contains an irreversible step, so{" "}
+                      <code>fix --all-safe</code> can never smuggle one in.
+                    </li>
+                    <li>
+                      <strong>Your documents are off limits.</strong> Fixes only
+                      treat caches, logs, build artifacts, packages, and services.
+                      Paths you list as protected in the config are refused
+                      outright, and trash and permission targets are validated
+                      against canonical locations so symlinks and dot-dot segments
+                      cannot smuggle a system path in.
+                    </li>
+                    <li>
+                      <strong>Sudo per command, never whole-process root.</strong>{" "}
+                      The clinic runs as you and asks for sudo only for the
+                      specific step that needs it.
+                    </li>
+                    <li>
+                      <strong>No safe home, no work.</strong> If HOME is missing,
+                      relative, or points at the filesystem root, the clinic
+                      refuses to scan or change anything until a real home
+                      directory is known.
+                    </li>
+                    <li>
+                      <strong>No telemetry, no account, no network.</strong> A
+                      single local binary. The tools make no network calls and no
+                      name lookups.
+                    </li>
+                  </ul>
+                </section>
+
+                <section className="docs-section" id="score" aria-labelledby="score-title">
+                  <SectionHead num="05" kicker="Reading the chart" title="The health score" id="score" />
+                  <p>
+                    Your score starts at 100. Six areas share the deductions, and
+                    every deducted point names its reason, like{" "}
+                    <em>Journal is 4.2 GB (cap 500 MB), minus 6.0</em>. Reasons
+                    always add up to the category deduction after the cap, and the
+                    total is floored, so any real deduction moves the score below
+                    100. If a point cannot explain itself, it does not exist.
+                  </p>
+                  <div className="docs-ledger" role="table" aria-label="Default score weights">
+                    <div className="docs-ledger-head" role="row">
+                      <span role="columnheader">Area</span>
+                      <span role="columnheader">Weight</span>
+                    </div>
+                    {SCORE_ROWS.map((row) => (
+                      <div className="docs-ledger-row" role="row" key={row.area}>
+                        <span role="cell">
+                          <strong>{row.area}</strong>
+                          <span className="docs-ledger-covers">{row.covers}</span>
+                          <span className="docs-weight-bar" aria-hidden="true">
+                            <span style={{ width: `${(row.weight / 25) * 100}%` }} />
+                          </span>
+                        </span>
+                        <span role="cell" className="docs-weight-num">
+                          {row.weight}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p>
+                    When a check cannot run (a missing tool, a container without
+                    systemd, no battery on a desktop), the report says so and
+                    counts it as skipped with the reason, never as a silent pass
+                    or a fake zero. Skipped checks deduct nothing. You can
+                    rebalance the weights in the config; see{" "}
+                    <a href="#configuration">Configuration</a>.
+                  </p>
+                  <p>
+                    The reclaimable figure in the headline counts only findings
+                    that carry an offered fix, so the number always means space a
+                    fix can actually free.
+                  </p>
+                </section>
+
+                <section className="docs-section" id="checks" aria-labelledby="checks-title">
+                  <SectionHead num="06" kicker="The examination" title="What it checks" id="checks" />
+                  <p>
+                    Twenty-two checks in four families. Each one is read-only,
+                    explains itself in plain words, states its cost in space,
+                    seconds, or risk, and either offers a safe fix or says
+                    honestly that there is none. The catalog below is the short
+                    version; the full guide, including how to write a check of
+                    your own, is <a href={CHECKS_GUIDE}>CHECKS.md</a>.
+                  </p>
+                  {CHECK_GROUPS.map((group) => (
+                    <div className="docs-check-group" key={group.family}>
+                      <h3>{group.family}</h3>
+                      <div className="docs-table-wrap">
+                        <table className="docs-table">
+                          <caption className="sr-only">{group.family} checks</caption>
+                          <tbody>
+                            {group.checks.map((check) => (
+                              <tr key={check.id}>
+                                <th scope="row">
+                                  <code>{check.id}</code>
+                                </th>
+                                <td>{check.what}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="docs-note">
+                    <span className="docs-note-label">worth knowing</span>
+                    <p>
+                      Check ids are stable. You can reference them in the config
+                      ignore list, and a fix id from <code>clinic check</code>{" "}
+                      output is what <code>clinic fix</code> takes. Findings that
+                      are report only explain why no automatic fix is safe and
+                      name the exact command or decision that is yours to make.
+                    </p>
+                  </div>
+                </section>
+
+                <section className="docs-section" id="tools" aria-labelledby="tools-title">
+                  <SectionHead num="07" kicker="Between visits" title="Vitals, logs, net" id="tools" />
+                  <p>
+                    Six read-only tools answer the questions a checkup does not.
+                    None of them changes the system, sends traffic, or looks names
+                    up. The long guide is <a href={TOOLS_GUIDE}>docs/tools.md</a>.
+                  </p>
+                  <h3>clinic vitals</h3>
+                  <p>
+                    How the machine is doing right now. Processor busy split into
+                    programs, system, and storage wait; load read against the
+                    core count; memory shown as available, the number that
+                    matters; pressure where the kernel reports it; temperatures
+                    where sensors exist; and top processes by processor and
+                    memory. The report opens with an overall read (Comfortable,
+                    Busy but coping, or Worth a look) computed from the same
+                    numbers shown below it.
+                  </p>
+                  <CopyLine command="clinic vitals --top 5" />
+                  <h3>clinic logs</h3>
+                  <p>
+                    Recent system errors, grouped so the same failure repeated
+                    400 times counts once. Each group carries a sample line,
+                    first and last seen times, a plain-language hint, and a
+                    suggested command for digging deeper. Suggested commands are
+                    printed for you; the clinic never runs them. Sources run in
+                    order: the systemd journal, plain log files, then the kernel
+                    log. In containers with none of these, the digest says so.
+                  </p>
+                  <CopyLine command='clinic logs --since "7 days ago"' />
+                  <h3>clinic net</h3>
+                  <p>
+                    What is listening, what is connected, and whether that looks
+                    expected. Loopback services and recognized servers read as
+                    expected; databases, Redis, Telnet, and file sharing
+                    reachable from the network read as worth a look, with the
+                    reason and what would make it fine. Addresses stay numeric.
+                    Sockets owned by other users cannot be named without sudo;
+                    the report says when that happens.
+                  </p>
+                  <CopyLine command="clinic net --all" />
+                  <h3>clinic space</h3>
+                  <p>
+                    Where the disk space went, folder by folder. The report
+                    opens with the filesystem totals from <code>df</code>, then
+                    walks one folder tree: the biggest places explained, the
+                    largest files, and bytes grouped by kind so every byte
+                    lands in exactly one group. Links are never followed, hard
+                    links count once, and mounted drives inside the folder
+                    stay out unless you pass <code>--cross-filesystems</code>.
+                    It reads and reports; it deletes nothing. New on main,
+                    next release.
+                  </p>
+                  <CopyLine command="clinic space ~/Downloads" />
+                  <h3>clinic boot</h3>
+                  <p>
+                    How the last boot went, and where the time went. The phase
+                    split (firmware, loader, kernel, userspace) with shares,
+                    the slowest units explained in plain words from the same
+                    knowledge base the boot check uses, the critical chain
+                    that held the boot up, and any failed units. In containers
+                    and virtual machines the totals are partial, and the
+                    report says so instead of inventing the rest. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic boot --top 25" />
+                  <h3>clinic services</h3>
+                  <p>
+                    What is running, and what each service does. Running
+                    services explained in plain words, with memory and
+                    processor use from systemd accounting where it is
+                    reported, and honestly missing where accounting is off.
+                    A service that is enabled but stopped reads as on-demand,
+                    not broken. Failed services are named, including unit
+                    files systemd refused to load. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic services --top 30" />
+                  <h3>Shell completions</h3>
+                  <p>
+                    <code>clinic completions bash</code> (or zsh, or fish)
+                    prints a completion script generated from the binary's own
+                    command definition, so it cannot drift from the real
+                    flags. The native packages install the same scripts where
+                    each shell looks for them, and release tarballs carry
+                    them too.
+                  </p>
+                  <CopyLine command="clinic completions bash" />
+                </section>
+
+                <section className="docs-section" id="configuration" aria-labelledby="configuration-title">
+                  <SectionHead num="08" kicker="Patient preferences" title="Configuration" id="configuration" />
+                  <CopyLine command="clinic config --init" />
+                  <p>
+                    The starter file explains every option and refuses to
+                    overwrite an existing one. The config lives at{" "}
+                    <code>~/.config/linux-clinic/config.toml</code>. The older{" "}
+                    <code>~/.config/clinic/config.toml</code> location is still
+                    read when present: the legacy file loads first and the new
+                    file layers on top, so existing setups keep working.{" "}
+                    <code>--init</code> migrates legacy settings instead of
+                    replacing them. A malformed file is skipped with a warning
+                    while the other file still applies; with an explicit{" "}
+                    <code>--config</code>, a missing or malformed file is an
+                    error, because you named that file.
+                  </p>
+                  <pre className="docs-code" aria-label="Example configuration">
+{`# Checks to skip entirely, by id.
+ignored_checks = ["ports"]
+
+# Paths no fix may ever touch.
+protected_paths = ["/home/me/important"]
+
+# Where trashed files go. Default: ~/.local/share/Trash
+# trash_dir = "~/.local/share/Trash"
+
+[thresholds]
+journal_cap_mb = 500
+artifact_age_days = 90
+giant_file_bytes = 1073741824
+giant_age_days = 180
+trash_age_days = 30
+cache_hog_min_bytes = 524288000
+journal_min_report_bytes = 104857600
+
+[score_weights]
+# Relative shares, scaled to add up to 100.
+# A weight of 0 stops that area from affecting the score;
+# its findings still show with their reasons.
+disk-pressure = 25
+boot = 20
+failed-services = 20
+reclaimable-junk = 15
+hygiene = 10
+package-freshness = 10`}
+                  </pre>
+                  <ul className="docs-list">
+                    <li>
+                      <strong>ignored_checks</strong> skips checks by id. Skipped
+                      checks are named in the report with the reason
+                      &ldquo;ignored in config&rdquo;.
+                    </li>
+                    <li>
+                      <strong>protected_paths</strong> are refused outright by
+                      every fix, on top of the built-in critical-path refusal.
+                    </li>
+                    <li>
+                      <strong>trash_dir</strong> moves where fixes put trashed
+                      files; the trash check reads the same directory. A leading{" "}
+                      <code>~/</code> expands, and undo works the same.
+                    </li>
+                    <li>
+                      <strong>score_weights</strong> rebalances the health score.
+                      Unknown keys are named in a warning and ignored.{" "}
+                      <code>clinic config</code> prints the scaled weights that
+                      scoring will use.
+                    </li>
+                    <li>
+                      <strong>thresholds</strong> tune when a finding counts as a
+                      problem. Implausible values are rejected with a plain
+                      message instead of being silently accepted.
+                    </li>
+                  </ul>
+                </section>
+
+                <section className="docs-section" id="json" aria-labelledby="json-title">
+                  <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
+                  <p>
+                    Seven commands print JSON: <code>check</code>,{" "}
+                    <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
+                    <code>space</code>, <code>boot</code>, and{" "}
+                    <code>services</code> (the last three new on main, next
+                    release).
+                    Standard output carries exactly one pretty-printed document,
+                    so piping it into a parser is always safe; warnings go to
+                    standard error. Each document carries{" "}
+                    <code>schema_version</code> (currently 1 for all seven) and
+                    versions independently.
+                  </p>
+                  <CopyLine
+                    command="clinic check --json | jq -e '.score.total >= 80'"
+                    label="Copy command: CI score gate with jq"
+                  />
+                  <p>
+                    A checkup that finds problems still exits 0; findings are a
+                    report, not a failure. Read the score for automation, as in
+                    the gate above. Timestamps come in pairs:{" "}
+                    <code>generated_at_unix</code> for machines and{" "}
+                    <code>generated_at</code> as RFC 3339 UTC text for people.
+                  </p>
+                  <h3>Missing versus null</h3>
+                  <p>
+                    The checkup report omits optional fields when they have no
+                    value (a finding without a fix has no <code>fix</code> key).
+                    The vitals, logs, and net reports always carry their fields
+                    and use null for no value. Test for presence in the first,
+                    for null in the others. Prose is not part of the contract:
+                    titles and explanations may be reworded in any release, so
+                    key on ids, enum values, and numbers, never on wording.
+                  </p>
+                  <p>
+                    The full contract, field by field, with enum values, sort
+                    orders, and what counts as a breaking change, lives in{" "}
+                    <a href={JSON_CONTRACT}>docs/JSON.md</a>. Contract tests pin
+                    the exact key set of every object, so a shape change fails
+                    loudly until the contract page and the tests move together.
+                    JSON written before a field existed still loads in a newer
+                    clinic.
+                  </p>
+                </section>
+
+                <section className="docs-section" id="distros" aria-labelledby="distros-title">
+                  <SectionHead num="10" kicker="Where we practice" title="Distros and requirements" id="distros" />
+                  <p>
+                    Five families get full coverage, with the package manager,
+                    kernel layout, and locale route of each one handled on its
+                    own terms. CI runs the full test suite plus a live checkup in
+                    containers for Debian, Ubuntu, Arch, Fedora, openSUSE
+                    Tumbleweed, and Alpine, asserting the detected family each
+                    time. Other distros still get the generic checks for disk,
+                    boot, services, and hygiene, and say so plainly.
+                  </p>
+                  <div className="docs-table-wrap">
+                    <table className="docs-table">
+                      <caption className="sr-only">Distro families and package tools</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Family</th>
+                          <th scope="col">Package tool</th>
+                          <th scope="col">Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row">Arch</th><td><code>pacman</code></td><td>Extra kernel flavors reported, never chosen for you</td></tr>
+                        <tr><th scope="row">Debian, Ubuntu</th><td><code>apt</code>, <code>dpkg</code></td><td>Old kernels purged with module and header packages</td></tr>
+                        <tr><th scope="row">Fedora, RHEL</th><td><code>dnf</code>, <code>rpm</code></td><td>Removable kernels mirror dnf oldinstallonly, running kernel protected</td></tr>
+                        <tr><th scope="row">SUSE</th><td><code>zypper</code>, <code>rpm</code></td><td>multiversion.kernels pins honored in kernel cleanup</td></tr>
+                        <tr><th scope="row">Alpine</th><td><code>apk</code></td><td>musl locale handling respected; kernel flavors reported</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>
+                    Service, boot, timer, and journal checks read systemd. On a
+                    system without systemd those checks skip with the reason
+                    instead of guessing. The drive health check reads SMART data
+                    through <code>smartctl</code> (the smartmontools package,
+                    recommended by the native packages); reading drive data
+                    usually needs administrator access, and without it the check
+                    skips with that exact reason. Virtual disks have no SMART
+                    diary and are not examined.
+                  </p>
+                </section>
+
+                <section className="docs-section" id="troubleshooting" aria-labelledby="troubleshooting-title">
+                  <SectionHead num="11" kicker="When something feels off" title="Troubleshooting" id="troubleshooting" />
+                  <ul className="docs-list">
+                    <li>
+                      <strong>A check says it was skipped.</strong> That is the
+                      clinic being honest, not broken. The report names the
+                      reason: a missing tool, no battery on a desktop, drive
+                      data that needs administrator access, a kernel the package
+                      database does not manage in a VM. Skipped checks deduct
+                      nothing.
+                    </li>
+                    <li>
+                      <strong>The score dropped and I do not know why.</strong>{" "}
+                      Every point names its reason in the report, and the change
+                      lines at the top compare against your last checkup. For
+                      the machine-readable version, run{" "}
+                      <code>clinic check --json</code> and read the reasons under
+                      each category.
+                    </li>
+                    <li>
+                      <strong>A fix id is not recognized.</strong> Finding ids
+                      come from the current checkup. Run <code>clinic check</code>{" "}
+                      again and use the id it prints; the clinic suggests the
+                      closest match when you mistype one.
+                    </li>
+                    <li>
+                      <strong>I regret a fix.</strong> Run{" "}
+                      <code>clinic undo</code>. Trashed files return from the
+                      trash, permission changes revert, and service changes run
+                      their recorded inverse. Steps that were permanent say so
+                      and name the exact command that ran.
+                    </li>
+                    <li>
+                      <strong>Nothing opens on my terminal.</strong> With{" "}
+                      <code>TERM=dumb</code> or piped output the clinic prints
+                      the text report instead of the interactive interface.{" "}
+                      <code>NO_COLOR</code> keeps output plain.
+                    </li>
+                    <li>
+                      <strong>The clinic refuses to run.</strong> A missing,
+                      relative, or root HOME stops the clinic before it scans
+                      anything. Set HOME to your real home directory and run it
+                      again.
+                    </li>
+                    <li>
+                      <strong>Still stuck?</strong> Open an issue with your
+                      clinic version, distro, and the JSON report. The{" "}
+                      <a href={`${REPO}/issues`}>issue templates</a> ask for
+                      exactly the pieces that make a report reproducible,
+                      including a safety checkbox for anything involving a fix
+                      or undo.
+                    </li>
+                  </ul>
+                </section>
+
+                <section className="docs-section" id="files" aria-labelledby="files-title">
+                  <SectionHead num="12" kicker="The chart cabinet" title="Files and exit codes" id="files" />
+                  <div className="docs-table-wrap">
+                    <table className="docs-table">
+                      <caption className="sr-only">Files the clinic keeps</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Path</th>
+                          <th scope="col">What it is</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row"><code>~/.config/linux-clinic/config.toml</code></th><td>Primary configuration file</td></tr>
+                        <tr><th scope="row"><code>~/.config/clinic/config.toml</code></th><td>Legacy configuration, layered under the primary one</td></tr>
+                        <tr><th scope="row"><code>~/.local/share/Trash</code></th><td>Default trash directory; fixes land here with restore metadata</td></tr>
+                        <tr><th scope="row"><code>~/.local/share/clinic/undo.jsonl</code></th><td>Undo log, one record per applied fix</td></tr>
+                        <tr><th scope="row"><code>~/.local/share/clinic/snapshots.json</code></th><td>Checkup snapshots for change tracking; the last 20 are kept</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>
+                    Machine-facing runs (JSON, flex, card) do not write snapshots,
+                    so scripts never disturb your change history.{" "}
+                    <code>XDG_CONFIG_HOME</code> and <code>XDG_DATA_HOME</code>{" "}
+                    move the config and data directories per the XDG base
+                    directory specification.
+                  </p>
+                  <h3>Exit codes</h3>
+                  <ul className="docs-list">
+                    <li>
+                      <strong>0:</strong> success. A checkup that finds problems
+                      still exits 0.
+                    </li>
+                    <li>
+                      <strong>1:</strong> an error stopped the command: a bad
+                      config file named with <code>--config</code>, an unknown
+                      fix id, a failed fix, or no safe home directory. The
+                      reason prints to standard error as{" "}
+                      <code>clinic: ...</code>.
+                    </li>
+                  </ul>
+                  <h3>Going deeper</h3>
+                  <ul className="docs-list">
+                    <li>
+                      The <a href={MAN_PAGE}>manual page</a> covers every command
+                      and flag, the safety model, configuration, files,
+                      environment variables, examples, and exit statuses. With
+                      the native packages it is simply <code>man clinic</code>.
+                    </li>
+                    <li>
+                      The <a href={CHANGELOG}>changelog</a> is written for
+                      humans, release by release.
+                    </li>
+                    <li>
+                      Want to add a check? Each check is one self-contained
+                      module. Start with the{" "}
+                      <a href={CHECKS_GUIDE}>check authoring guide</a>; issues
+                      labeled <em>good first check</em> are ready to pick up.
+                    </li>
+                  </ul>
+                  <div className="docs-note">
+                    <span className="docs-note-label">last note</span>
+                    <p>
+                      Linux Clinic is free and open source under the MIT license.
+                      No account, no telemetry, no premium tier. If it saves
+                      your disk one day, a{" "}
+                      <a href={REPO}>GitHub star</a> is thanks enough.
+                    </p>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <footer className="footer">
+              <div className="footer-peek" aria-hidden="true">
+                <Penguin mood="thriving" className="footer-penguin" />
+              </div>
+              <div className="footer-copy">
+                <p>
+                  Linux Clinic: free and open source (MIT). Built by Mehdi Rajabi
+                  under LOOMDEV.
+                </p>
+                <p>
+                  <a href="/">Back to the checkup</a> ·{" "}
+                  <a href={REPO}>Star or follow along on GitHub</a>
+                </p>
+              </div>
+              <svg className="footer-prints" viewBox="0 0 180 34" aria-hidden="true" focusable="false">
+                <ellipse cx="28" cy="20" rx="11" ry="6" transform="rotate(-18 28 20)" />
+                <ellipse cx="72" cy="12" rx="11" ry="6" transform="rotate(14 72 12)" />
+                <ellipse cx="116" cy="21" rx="11" ry="6" transform="rotate(-14 116 21)" />
+                <ellipse cx="156" cy="12" rx="11" ry="6" transform="rotate(16 156 12)" />
+              </svg>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
