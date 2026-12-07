@@ -369,11 +369,25 @@ export default function Docs() {
                         <tr><th scope="row"><code>Enter</code></th><td>Preview the fix for the selected finding</td></tr>
                         <tr><th scope="row"><code>u</code></th><td>Undo the last applied fix</td></tr>
                         <tr><th scope="row"><code>r</code></th><td>Rescan</td></tr>
+                        <tr><th scope="row"><code>t</code></th><td>Tools browser</td></tr>
                         <tr><th scope="row"><code>?</code></th><td>Help</td></tr>
                         <tr><th scope="row"><code>q</code></th><td>Quit</td></tr>
                       </tbody>
                     </table>
                   </div>
+                  <p>
+                    Press <code>t</code> and the interface opens the tools
+                    browser: the twelve read-only tools (vitals, logs, net,
+                    space, boot, services, packages, users, hardware,
+                    history, jobs, bundle), each with a one-line explanation
+                    and a fuller note for the selected one. Enter runs the
+                    selected tool with the same defaults as its subcommand:
+                    the interface hands the terminal back while the report
+                    prints, waits for Enter, and returns to the browser, so
+                    several tools can run in one visit. The demo interface
+                    lists the tools but runs none of them, naming the command
+                    to use in a terminal instead. New on main, next release.
+                  </p>
                   <p>
                     Prefer text? <code>clinic check</code> prints the same report
                     and saves a local snapshot, so the next run can tell you what
@@ -783,9 +797,11 @@ export default function Docs() {
                     process command lines, no log message text, no
                     network addresses, and no hardware serial numbers
                     (the clinic never reads them). Home paths are
-                    shortened to ~ and personal user names in the
-                    remaining text are replaced, because finding
-                    titles can name files. The bundle's privacy
+                    shortened to ~ (including /var/home paths on
+                    atomic Fedora) and personal user names in the
+                    remaining text, finding ids included, are
+                    replaced, because finding titles can name
+                    files. The bundle's privacy
                     section lists what is left out, and the bundle
                     says to review it before posting. It runs a fresh
                     checkup but records no snapshot, like the card and
