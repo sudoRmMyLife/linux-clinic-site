@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -128,6 +128,11 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
     cmd: "clinic hardware",
     what: "What this machine is made of: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, and the graphics devices with the driver in use. Serial numbers are never read. New on main, next release.",
     flags: "--json",
+  },
+  {
+    cmd: "clinic history",
+    what: "How this machine's health has moved across recorded checkups: the score trend with a fixed-scale sparkline, best, worst, and average, which score areas moved, home folders that grew or shrank, and services and ports that appeared or went away. New on main, next release.",
+    flags: "--json · --flex · --top <n>",
   },
   {
     cmd: "clinic completions",
@@ -698,6 +703,28 @@ export default function Docs() {
                     main, next release.
                   </p>
                   <CopyLine command="clinic hardware" />
+                  <h3>clinic history</h3>
+                  <p>
+                    How this machine's health has moved across recorded
+                    checkups. The score trend with a block sparkline on a
+                    fixed 0 to 100 scale, the best, worst, and average
+                    scores, each checkup with its change against the
+                    previous one, which score areas gained or lost points
+                    between the first and latest checkup in the window,
+                    the home folders that grew or shrank the most, and
+                    the enabled services and listening ports that
+                    appeared or went away. The read names the trend in
+                    plain words: improving, declining, or holding steady.
+                    Snapshots are recorded by text checkups, the
+                    interactive interface, and fix runs; JSON, flex, and
+                    card runs do not record one, so scripts stay fast and
+                    free of side effects. Only the last 20 checkups are
+                    kept. Home folders compare only where tracked at
+                    both ends; a folder tracked at one end is listed as
+                    entering or leaving the tracked set, never as growing
+                    from zero. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic history --flex" />
                   <h3>Shell completions</h3>
                   <p>
                     <code>clinic completions bash</code> (or zsh, or fish)
@@ -788,16 +815,17 @@ package-freshness = 10`}
                 <section className="docs-section" id="json" aria-labelledby="json-title">
                   <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
                   <p>
-                    Ten commands print JSON: <code>check</code>,{" "}
+                    Eleven commands print JSON: <code>check</code>,{" "}
                     <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
                     <code>space</code>, <code>boot</code>,{" "}
                     <code>services</code>, <code>packages</code>,{" "}
-                    <code>users</code>, and <code>hardware</code> (the last
-                    six new on main, next release).
+                    <code>users</code>, <code>hardware</code>, and{" "}
+                    <code>history</code> (the last seven new on main, next
+                    release).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all ten) and
+                    <code>schema_version</code> (currently 1 for all eleven) and
                     versions independently.
                   </p>
                   <CopyLine
@@ -945,7 +973,7 @@ package-freshness = 10`}
                         <tr><th scope="row"><code>~/.config/clinic/config.toml</code></th><td>Legacy configuration, layered under the primary one</td></tr>
                         <tr><th scope="row"><code>~/.local/share/Trash</code></th><td>Default trash directory; fixes land here with restore metadata</td></tr>
                         <tr><th scope="row"><code>~/.local/share/clinic/undo.jsonl</code></th><td>Undo log, one record per applied fix</td></tr>
-                        <tr><th scope="row"><code>~/.local/share/clinic/snapshots.json</code></th><td>Checkup snapshots for change tracking; the last 20 are kept</td></tr>
+                        <tr><th scope="row"><code>~/.local/share/clinic/snapshots.json</code></th><td>Checkup snapshots for change tracking and clinic history; the last 20 are kept</td></tr>
                       </tbody>
                     </table>
                   </div>
