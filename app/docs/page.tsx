@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, bundle and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, bundle and shell completions, the safety model, the health score, all 23 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -96,7 +96,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic net",
-    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read. Sends no traffic and does no name lookups.",
+    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read, plus whether the host firewall guards the ports. Sends no traffic and does no name lookups.",
     flags: "--json · --all · --limit <n>",
   },
   {
@@ -165,7 +165,7 @@ const SCORE_ROWS: { area: string; weight: number; covers: string }[] = [
   { area: "Boot time", weight: 20, covers: "Slow boot units with safe-to-disable verdicts" },
   { area: "Failed services", weight: 20, covers: "Failed units and timers that never fire" },
   { area: "Reclaimable junk", weight: 15, covers: "Space that safe fixes can free" },
-  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, battery, time settings" },
+  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, firewall state, battery, time settings" },
   { area: "Package freshness", weight: 10, covers: "Pending updates, orphans, reboot pending" },
 ];
 
@@ -200,6 +200,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "ssh-perms", what: "SSH key and config permissions, with the lock-down fix shown first." },
       { id: "world-writable", what: "World-writable paths under your home directory." },
       { id: "ports", what: "Listening ports inventory with risky-exposure warnings, TCP and UDP." },
+      { id: "firewall", what: "Whether a host firewall (ufw, firewalld, nftables, iptables) actually guards the exposed ports. Installed but off, or no tool found, while ports listen on all interfaces. Report only, with the safe enable commands. New on main, next release." },
       { id: "battery-health", what: "Full-charge capacity against design capacity. Worn batteries below 80 percent are flagged in plain words. Report only." },
       { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
     ],
@@ -264,7 +265,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 22 checks, configuration, and the
+                the safety model, the score, all 23 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -636,7 +637,13 @@ export default function Docs() {
                     reachable from the network read as worth a look, with the
                     reason and what would make it fine. Addresses stay numeric.
                     Sockets owned by other users cannot be named without sudo;
-                    the report says when that happens.
+                    the report says when that happens. The report also carries
+                    the host firewall state: whether ufw, firewalld, nftables,
+                    or iptables guards the ports, its default incoming policy,
+                    and the ports it lists as open. When an active firewall
+                    likely blocks a listener missing from its open list, net
+                    says so, so a shielded service does not read as exposed.
+                    New on main, next release.
                   </p>
                   <CopyLine command="clinic net --all" />
                   <h3>clinic space</h3>
