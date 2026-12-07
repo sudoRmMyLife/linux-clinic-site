@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -133,6 +133,11 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
     cmd: "clinic history",
     what: "How this machine's health has moved across recorded checkups: the score trend with a fixed-scale sparkline, best, worst, and average, which score areas moved, home folders that grew or shrank, and services and ports that appeared or went away. New on main, next release.",
     flags: "--json · --flex · --top <n>",
+  },
+  {
+    cmd: "clinic jobs",
+    what: "What runs on a schedule: systemd timers in both scopes with exact next runs, cron entries from the system table, cron.d, your crontab, and the run-parts folders, anacron entries, and the at queue. Every schedule is translated into plain words, and quietly broken jobs are named. New on main, next release.",
+    flags: "--json",
   },
   {
     cmd: "clinic completions",
@@ -725,6 +730,35 @@ export default function Docs() {
                     from zero. New on main, next release.
                   </p>
                   <CopyLine command="clinic history --flex" />
+                  <h3>clinic jobs</h3>
+                  <p>
+                    What runs on a schedule, and whether any of it is
+                    quietly broken. Systemd timers in the system and
+                    user scopes come first, soonest next run first:
+                    what each timer runs, its schedule in plain words,
+                    its exact next and last runs, and its state. Then
+                    cron entries from the system table, /etc/cron.d,
+                    your own crontab, and the run-parts folders, each
+                    schedule translated into plain words: "every day
+                    at 03:30", "every 15 minutes", "on Mondays at
+                    04:00", "at boot". Anacron entries carry their
+                    period in plain words and their start delay, and
+                    the one-off at queue is counted when atq is
+                    installed. The read names the jobs worth a look: a
+                    timer enabled but not running, a timer whose unit
+                    file systemd refused to load, a timer firing a
+                    service that is missing or masked, a schedule line
+                    cron will skip, and a scheduled command whose
+                    program does not exist. Deliberate states stay
+                    quiet: disabled, static, and masked timers are
+                    listed, not flagged. Cron next-run times are not
+                    computed, because cron runs on local time, so cron
+                    schedules are translated instead while systemd
+                    timers carry exact next runs. Other users' crontabs
+                    need administrator access and are not read. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic jobs" />
                   <h3>Shell completions</h3>
                   <p>
                     <code>clinic completions bash</code> (or zsh, or fish)
@@ -815,17 +849,18 @@ package-freshness = 10`}
                 <section className="docs-section" id="json" aria-labelledby="json-title">
                   <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
                   <p>
-                    Eleven commands print JSON: <code>check</code>,{" "}
+                    Twelve commands print JSON: <code>check</code>,{" "}
                     <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
                     <code>space</code>, <code>boot</code>,{" "}
                     <code>services</code>, <code>packages</code>,{" "}
-                    <code>users</code>, <code>hardware</code>, and{" "}
-                    <code>history</code> (the last seven new on main, next
+                    <code>users</code>, <code>hardware</code>,{" "}
+                    <code>history</code>, and <code>jobs</code> (the last
+                    eight new on main, next
                     release).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all eleven) and
+                    <code>schema_version</code> (currently 1 for all twelve) and
                     versions independently.
                   </p>
                   <CopyLine
