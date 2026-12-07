@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -113,6 +113,21 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
     cmd: "clinic services",
     what: "What is running, and what each service does: running services explained in plain words, memory and processor use where systemd accounting reports it, enabled-but-stopped services read as on-demand rather than broken, and failed services named. New on main, next release.",
     flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic packages",
+    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. Reads local records only and refreshes nothing. New on main, next release.",
+    flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic users",
+    what: "Who can log in, and who holds the keys: personal accounts with password status and administrator rights, last logins, system accounts with login shells, and recent failed logins. Password hashes are never read into the report, only whether a password is set, locked, or empty. New on main, next release.",
+    flags: "--json",
+  },
+  {
+    cmd: "clinic hardware",
+    what: "What this machine is made of: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, and the graphics devices with the driver in use. Serial numbers are never read. New on main, next release.",
+    flags: "--json",
   },
   {
     cmd: "clinic completions",
@@ -631,6 +646,58 @@ export default function Docs() {
                     files systemd refused to load. New on main, next release.
                   </p>
                   <CopyLine command="clinic services --top 30" />
+                  <h3>clinic packages</h3>
+                  <p>
+                    What is installed, and what it takes up. The count and
+                    total size from the package manager's own figures, how
+                    many packages you chose directly and how many arrived as
+                    dependencies, the biggest packages with a note on what
+                    kind of package each is, orphan packages with their
+                    combined size, and updates waiting in the local lists,
+                    with the security count where apt marks it. Nothing is
+                    refreshed, so the counts are as fresh as your last list
+                    refresh, and the report says so. Where a manager does not
+                    mark what you chose, or keeps no orphan list, the gap is
+                    named instead of guessed. The cleanup commands stay with{" "}
+                    <code>clinic check</code>. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic packages --top 30" />
+                  <h3>clinic users</h3>
+                  <p>
+                    Who can log in, and who holds the keys. Every personal
+                    account with its shell, password status, administrator
+                    rights and how they arrive, last login, sessions open
+                    now, and home folder state, plus system accounts whose
+                    shell allows a login, members of the container-runtime
+                    groups that can control the machine without sudo, and
+                    recent failed login attempts. Password hashes are never
+                    read into the report: only whether a password is set,
+                    locked, or empty. An empty password, another root-power
+                    account, and passwordless sudo are named as worth a
+                    look, with the fixing commands printed, never run. New
+                    on main, next release.
+                  </p>
+                  <CopyLine command="clinic users --json" />
+                  <h3>clinic hardware</h3>
+                  <p>
+                    What this machine is made of. The system maker and
+                    model, board, form factor, and firmware version and
+                    date; the processor with physical cores, threads, and
+                    the highest reported clock; total memory and swap;
+                    every storage device with its model, size, and kind
+                    (NVMe, SSD, spinning hard drive, flash, or virtual
+                    disk), with the disk that holds the system marked; and
+                    the graphics devices with the kernel driver in use and
+                    a plain note on what that driver means. The read names
+                    the parts that decide how the machine feels: a spinning
+                    system disk, a tight memory size, firmware older than
+                    five years, a graphics device on a basic framebuffer
+                    driver. Memory type, speed, and slot layout need
+                    administrator access, so that gap is named instead of
+                    guessed, and serial numbers are never read. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic hardware" />
                   <h3>Shell completions</h3>
                   <p>
                     <code>clinic completions bash</code> (or zsh, or fish)
@@ -721,15 +788,16 @@ package-freshness = 10`}
                 <section className="docs-section" id="json" aria-labelledby="json-title">
                   <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
                   <p>
-                    Seven commands print JSON: <code>check</code>,{" "}
+                    Ten commands print JSON: <code>check</code>,{" "}
                     <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
-                    <code>space</code>, <code>boot</code>, and{" "}
-                    <code>services</code> (the last three new on main, next
-                    release).
+                    <code>space</code>, <code>boot</code>,{" "}
+                    <code>services</code>, <code>packages</code>,{" "}
+                    <code>users</code>, and <code>hardware</code> (the last
+                    six new on main, next release).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all seven) and
+                    <code>schema_version</code> (currently 1 for all ten) and
                     versions independently.
                   </p>
                   <CopyLine
@@ -747,7 +815,7 @@ package-freshness = 10`}
                   <p>
                     The checkup report omits optional fields when they have no
                     value (a finding without a fix has no <code>fix</code> key).
-                    The vitals, logs, and net reports always carry their fields
+                    The other reports always carry their fields
                     and use null for no value. Test for presence in the first,
                     for null in the others. Prose is not part of the contract:
                     titles and explanations may be reworded in any release, so
