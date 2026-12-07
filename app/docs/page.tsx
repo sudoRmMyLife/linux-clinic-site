@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, bundle and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -138,6 +138,11 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
     cmd: "clinic jobs",
     what: "What runs on a schedule: systemd timers in both scopes with exact next runs, cron entries from the system table, cron.d, your crontab, and the run-parts folders, anacron entries, and the at queue. Every schedule is translated into plain words, and quietly broken jobs are named. New on main, next release.",
     flags: "--json",
+  },
+  {
+    cmd: "clinic bundle",
+    what: "One paste-ready support report for a forum post or an issue: the health score with its reasons, the machine, the last boot, failed services, updates waiting, accounts as counts only, and the recent error groups. Private details stay out by construction: no account names, no process command lines, no log message text, no network addresses. New on main, next release.",
+    flags: "--json · --out <path> · --top <n>",
   },
   {
     cmd: "clinic completions",
@@ -759,6 +764,35 @@ export default function Docs() {
                     main, next release.
                   </p>
                   <CopyLine command="clinic jobs" />
+                  <h3>clinic bundle</h3>
+                  <p>
+                    One paste-ready support report, assembled from the
+                    checkup and the tools above. Asking for help usually
+                    means pasting facts: the distro, the kernel, the
+                    hardware, what failed, what the logs say. The bundle
+                    gathers those facts in one Markdown report with the
+                    diagnosis on top: the health score with its
+                    category table and top findings, the machine and
+                    its kernel, how the machine is doing right now,
+                    the last boot, the services with failures named,
+                    the packages with updates waiting, the accounts as
+                    counts only, the scheduled jobs worth a look, the
+                    recent error groups, and the score trend across
+                    recorded checkups. Private details stay out by
+                    construction: no account names or full names, no
+                    process command lines, no log message text, no
+                    network addresses, and no hardware serial numbers
+                    (the clinic never reads them). Home paths are
+                    shortened to ~ and personal user names in the
+                    remaining text are replaced, because finding
+                    titles can name files. The bundle's privacy
+                    section lists what is left out, and the bundle
+                    says to review it before posting. It runs a fresh
+                    checkup but records no snapshot, like the card and
+                    flex runs, so the trend comes from checkups
+                    recorded earlier. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic bundle --out bundle.md" />
                   <h3>Shell completions</h3>
                   <p>
                     <code>clinic completions bash</code> (or zsh, or fish)
@@ -849,18 +883,19 @@ package-freshness = 10`}
                 <section className="docs-section" id="json" aria-labelledby="json-title">
                   <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
                   <p>
-                    Twelve commands print JSON: <code>check</code>,{" "}
+                    Thirteen commands print JSON: <code>check</code>,{" "}
                     <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
                     <code>space</code>, <code>boot</code>,{" "}
                     <code>services</code>, <code>packages</code>,{" "}
                     <code>users</code>, <code>hardware</code>,{" "}
-                    <code>history</code>, and <code>jobs</code> (the last
-                    eight new on main, next
+                    <code>history</code>, <code>jobs</code>, and{" "}
+                    <code>bundle</code> (the last
+                    nine new on main, next
                     release).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all twelve) and
+                    <code>schema_version</code> (currently 1 for all thirteen) and
                     versions independently.
                   </p>
                   <CopyLine
