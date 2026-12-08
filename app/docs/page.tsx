@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 25 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 26 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -179,6 +179,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
     family: "Disk",
     checks: [
       { id: "disk-pressure", what: "Filesystem and inode fullness, per mount." },
+      { id: "deleted-open", what: "Deleted files that running programs still hold open: the disk space no folder walk can find, with the holding programs named and the exact restart command for services. Report only. New on main, next release." },
       { id: "journal-size", what: "systemd journal size, with a vacuum fix that asks first." },
       { id: "docker-space", what: "Dangling images, build cache, and unused volumes. Running containers and named volumes stay untouched." },
       { id: "dev-artifacts", what: "Idle node_modules, target, and .venv graveyards in projects nobody has touched." },
@@ -272,7 +273,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 25 checks, configuration, and the
+                the safety model, the score, all 26 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
