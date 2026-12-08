@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 26 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 29 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -126,7 +126,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic hardware",
-    what: "What this machine is made of: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, and the graphics devices with the driver in use. Serial numbers are never read. New in 0.4.0.",
+    what: "What this machine is made of, and how its parts are holding up: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, the graphics devices with the driver in use, and the health sections: drive wear, battery health, temperatures and fans, memory errors, and graphics load. Serial numbers are never read. Health sections new in 0.5.0.",
     flags: "--json",
   },
   {
@@ -209,12 +209,15 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
   {
     family: "Hygiene",
     checks: [
-      { id: "ssh-perms", what: "SSH key and config permissions, with the lock-down fix shown first." },
+      { id: "ssh-perms", what: "SSH key and config permissions, including a home directory writable by group or others, which silently breaks SSH key login. The lock-down fix is shown first, with undo." },
+      { id: "gnupg-perms", what: "GnuPG private keys and revocation certificates must not be readable by others: a loose .gnupg directory or key file is flagged and tightened with undo, symlinks never followed. New in 0.5.0." },
       { id: "world-writable", what: "World-writable paths under your home directory." },
       { id: "ports", what: "Listening ports inventory with risky-exposure warnings, TCP and UDP." },
       { id: "firewall", what: "Whether a host firewall (ufw, firewalld, nftables, iptables) actually guards the exposed ports. Installed but off, or no tool found, while ports listen on all interfaces. Report only, with the safe enable commands. New in 0.4.0." },
       { id: "env-path", what: "PATH hygiene: PATH unset or empty, empty or relative entries that search the current folder, and PATH folders writable by everyone. Tightening a writable folder in your home is offered as a reversible fix; the rest is report only. New in 0.4.0." },
       { id: "battery-health", what: "Full-charge capacity against design capacity. Worn batteries below 80 percent are flagged in plain words. Report only." },
+      { id: "hardware-heat", what: "Processor and graphics temperatures: a hot part scores Medium, a warm part Low, one finding per part class from its worst sensor. Drive sensors stay with the drive health check, so one hot drive is never counted twice. Report only: cooling is physical work. New in 0.5.0." },
+      { id: "memory-errors", what: "The memory controller's error counters: errors it could not correct score High (back up, test, replace the stick), corrected errors score Low and Medium from 1,000 up. Machines without counters skip with that reason. Report only. New in 0.5.0." },
       { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
     ],
   },
@@ -268,7 +271,7 @@ export default function Docs() {
           <div className="chart-inner docs-inner">
             <div className="visit-meta" aria-label="Handbook details">
               <span>Clinic handbook</span>
-              <span>clinic 0.3.0</span>
+              <span>clinic 0.5.0</span>
             </div>
 
             <section className="docs-hero" aria-labelledby="docs-title">
@@ -278,7 +281,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 26 checks, configuration, and the
+                the safety model, the score, all 29 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -748,8 +751,47 @@ export default function Docs() {
                     five years, a graphics device on a basic framebuffer
                     driver. Memory type, speed, and slot layout need
                     administrator access, so that gap is named instead of
-                    guessed, and serial numbers are never read. New on
+                    guessed, and serial numbers are never read. New in
                     0.4.0.
+                  </p>
+                  <p>
+                    Since 0.5.0 the same report also says how the parts
+                    are holding up. Each drive gets a verdict (Healthy,
+                    Watch, or Replace soon) with the numbers behind it:
+                    rated write life used or remaining (an SSD or NVMe
+                    drive past 90 percent wants its replacement on the
+                    calendar; past 100 it is living on borrowed time),
+                    total bytes written, hours powered on, temperature,
+                    and defect sectors (reallocated and pending sectors
+                    are the classic early warning: a healthy drive
+                    reports zero, and a count that grows between
+                    checkups means replace sooner). Battery health is
+                    full-charge capacity against design capacity: below
+                    80 percent the battery is worn, below 60 it can shut
+                    down without warning under load. Temperatures read
+                    normal, warm, or hot against the maker's critical
+                    limit when the sensor reports one (hot is 5 degrees
+                    under it); a hot processor slows itself down to stay
+                    safe, so the machine feels slower than its hardware
+                    should, and months of heat shorten part life.
+                    Memory health shows how much memory is available,
+                    whether swap is under pressure, and the memory
+                    controller's error counters where they exist
+                    (mostly ECC machines): corrected errors mean the
+                    controller caught and fixed faults, so the data
+                    stayed correct, but a count in the thousands means
+                    a stick is failing steadily; an uncorrected error
+                    means wrong data already reached a program, so back
+                    up now and replace the stick. Graphics health shows
+                    temperature and busy percentage where the driver
+                    exposes them. Every verdict names its reasons, a
+                    section appears only when its readings exist, and
+                    the gaps are named instead of guessed: drive health
+                    needs <code>smartctl</code> and usually
+                    administrator access, and containers expose no
+                    sensors. The checkup scores the serious cases from
+                    the same readings, so the report and the checkup
+                    never disagree.
                   </p>
                   <CopyLine command="clinic hardware" />
                   <h3>clinic history</h3>
