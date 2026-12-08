@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 26 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 26 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -101,52 +101,57 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic space",
-    what: "Where the disk space went: filesystem totals, the biggest folders explained, the largest files, and bytes grouped by kind. A whole-filesystem scan that falls far short of the used figure points at the space no folder walk can find. Read-only, links unfollowed, one filesystem unless you ask for more. New on main, next release.",
+    what: "Where the disk space went: filesystem totals, the biggest folders explained, the largest files, and bytes grouped by kind. A whole-filesystem scan that falls far short of the used figure points at the space no folder walk can find. Read-only, links unfollowed, one filesystem unless you ask for more. New in 0.4.0.",
     flags: "--json · --top <n> · --cross-filesystems",
   },
   {
     cmd: "clinic boot",
-    what: "How the last boot went and where the time went: the phase split with shares, the slowest units explained in plain words, the critical chain, and failed units. Partial totals are called partial in containers and virtual machines. New on main, next release.",
+    what: "How the last boot went and where the time went: the phase split with shares, the slowest units explained in plain words, the critical chain, and failed units. Partial totals are called partial in containers and virtual machines. New in 0.4.0.",
     flags: "--json · --top <n>",
   },
   {
     cmd: "clinic services",
-    what: "What is running, and what each service does: running services explained in plain words, memory and processor use where systemd accounting reports it, enabled-but-stopped services read as on-demand rather than broken, and failed services named. New on main, next release.",
+    what: "What is running, and what each service does: running services explained in plain words, memory and processor use where systemd accounting reports it, enabled-but-stopped services read as on-demand rather than broken, and failed services named. New in 0.4.0.",
     flags: "--json · --top <n>",
   },
   {
     cmd: "clinic packages",
-    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. Reads local records only and refreshes nothing. New on main, next release.",
+    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. Reads local records only and refreshes nothing. New in 0.4.0.",
     flags: "--json · --top <n>",
   },
   {
     cmd: "clinic users",
-    what: "Who can log in, and who holds the keys: personal accounts with password status and administrator rights, last logins, system accounts with login shells, and recent failed logins. Password hashes are never read into the report, only whether a password is set, locked, or empty. New on main, next release.",
+    what: "Who can log in, and who holds the keys: personal accounts with password status and administrator rights, last logins, system accounts with login shells, and recent failed logins. Password hashes are never read into the report, only whether a password is set, locked, or empty. New in 0.4.0.",
     flags: "--json",
   },
   {
     cmd: "clinic hardware",
-    what: "What this machine is made of: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, and the graphics devices with the driver in use. Serial numbers are never read. New on main, next release.",
+    what: "What this machine is made of: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, and the graphics devices with the driver in use. Serial numbers are never read. New in 0.4.0.",
     flags: "--json",
   },
   {
     cmd: "clinic history",
-    what: "How this machine's health has moved across recorded checkups: the score trend with a fixed-scale sparkline, best, worst, and average, which score areas moved, home folders that grew or shrank, and services and ports that appeared or went away. New on main, next release.",
+    what: "How this machine's health has moved across recorded checkups: the score trend with a fixed-scale sparkline, best, worst, and average, which score areas moved, home folders that grew or shrank, and services and ports that appeared or went away. New in 0.4.0.",
     flags: "--json · --flex · --top <n>",
   },
   {
     cmd: "clinic jobs",
-    what: "What runs on a schedule: systemd timers in both scopes with exact next runs, cron entries from the system table, cron.d, your crontab, and the run-parts folders, anacron entries, and the at queue. Every schedule is translated into plain words, and quietly broken jobs are named. New on main, next release.",
+    what: "What runs on a schedule: systemd timers in both scopes with exact next runs, cron entries from the system table, cron.d, your crontab, and the run-parts folders, anacron entries, and the at queue. Every schedule is translated into plain words, and quietly broken jobs are named. New in 0.4.0.",
     flags: "--json",
   },
   {
     cmd: "clinic env",
-    what: "Your shell and search path, explained: PATH folders in order with the risky entries named (empty or relative entries search the current folder; a folder writable by everyone lets anyone plant a command), shadowed commands with the copy that wins, startup files by size, and the standard variables. Only named variables are ever shown; the full environment is never dumped. New on main, next release.",
+    what: "Your shell and search path, explained: PATH folders in order with the risky entries named (empty or relative entries search the current folder; a folder writable by everyone lets anyone plant a command), shadowed commands with the copy that wins, startup files by size, and the standard variables. Only named variables are ever shown; the full environment is never dumped. New in 0.4.0.",
     flags: "--json · --top <n>",
   },
   {
+    cmd: "clinic startup",
+    what: "What starts when you log in: the autostart entries in your folder and the system ones, what each one runs, which are switched off or belong to another desktop, and the dead entries whose program is gone. Your folder wins file by file, and a Hidden=true copy is how desktops record switching an entry off. Entry files are read, never run. New in 0.4.0.",
+    flags: "--json",
+  },
+  {
     cmd: "clinic bundle",
-    what: "One paste-ready support report for a forum post or an issue: the health score with its reasons, the machine, the last boot, failed services, updates waiting, accounts as counts only, and the recent error groups. Private details stay out by construction: no account names, no process command lines, no log message text, no network addresses. New on main, next release.",
+    what: "One paste-ready support report for a forum post or an issue: the health score with its reasons, the machine, the last boot, failed services, updates waiting, accounts as counts only, and the recent error groups. Private details stay out by construction: no account names, no process command lines, no log message text, no network addresses. New in 0.4.0.",
     flags: "--json · --out <path> · --top <n>",
   },
   {
@@ -179,7 +184,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
     family: "Disk",
     checks: [
       { id: "disk-pressure", what: "Filesystem and inode fullness, per mount." },
-      { id: "deleted-open", what: "Deleted files that running programs still hold open: the disk space no folder walk can find, with the holding programs named and the exact restart command for services. Report only. New on main, next release." },
+      { id: "deleted-open", what: "Deleted files that running programs still hold open: the disk space no folder walk can find, with the holding programs named and the exact restart command for services. Report only. New in 0.4.0." },
       { id: "journal-size", what: "systemd journal size, with a vacuum fix that asks first." },
       { id: "docker-space", what: "Dangling images, build cache, and unused volumes. Running containers and named volumes stay untouched." },
       { id: "dev-artifacts", what: "Idle node_modules, target, and .venv graveyards in projects nobody has touched." },
@@ -197,7 +202,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "boot-blame", what: "Slow boot units translated into verdicts, like a printer service on a machine with no printer." },
       { id: "failed-units", what: "Failed systemd units, system and user, with the last error line and a likely fix." },
       { id: "timers", what: "Timers that will never fire: broken unit files, enabled but not running, no next run, or firing a missing service." },
-      { id: "oom-kills", what: "Programs closed because memory ran out in the last 7 days: how often, which programs, and when last. One kill is a heads-up, repeated kills score higher. Report only, with swap and workload guidance. New on main, next release." },
+      { id: "oom-kills", what: "Programs closed because memory ran out in the last 7 days: how often, which programs, and when last. One kill is a heads-up, repeated kills score higher. Report only, with swap and workload guidance. New in 0.4.0." },
       { id: "reboot-required", what: "A kernel or library update is installed and a reboot is still pending." },
     ],
   },
@@ -207,8 +212,8 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "ssh-perms", what: "SSH key and config permissions, with the lock-down fix shown first." },
       { id: "world-writable", what: "World-writable paths under your home directory." },
       { id: "ports", what: "Listening ports inventory with risky-exposure warnings, TCP and UDP." },
-      { id: "firewall", what: "Whether a host firewall (ufw, firewalld, nftables, iptables) actually guards the exposed ports. Installed but off, or no tool found, while ports listen on all interfaces. Report only, with the safe enable commands. New on main, next release." },
-      { id: "env-path", what: "PATH hygiene: PATH unset or empty, empty or relative entries that search the current folder, and PATH folders writable by everyone. Tightening a writable folder in your home is offered as a reversible fix; the rest is report only. New on main, next release." },
+      { id: "firewall", what: "Whether a host firewall (ufw, firewalld, nftables, iptables) actually guards the exposed ports. Installed but off, or no tool found, while ports listen on all interfaces. Report only, with the safe enable commands. New in 0.4.0." },
+      { id: "env-path", what: "PATH hygiene: PATH unset or empty, empty or relative entries that search the current folder, and PATH folders writable by everyone. Tightening a writable folder in your home is offered as a reversible fix; the rest is report only. New in 0.4.0." },
       { id: "battery-health", what: "Full-charge capacity against design capacity. Worn batteries below 80 percent are flagged in plain words. Report only." },
       { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
     ],
@@ -386,16 +391,16 @@ export default function Docs() {
                   </div>
                   <p>
                     Press <code>t</code> and the interface opens the tools
-                    browser: the thirteen read-only tools (vitals, logs, net,
+                    browser: the fourteen read-only tools (vitals, logs, net,
                     space, boot, services, packages, users, hardware,
-                    history, jobs, env, bundle), each with a one-line explanation
+                    history, jobs, env, startup, bundle), each with a one-line explanation
                     and a fuller note for the selected one. Enter runs the
                     selected tool with the same defaults as its subcommand:
                     the interface hands the terminal back while the report
                     prints, waits for Enter, and returns to the browser, so
                     several tools can run in one visit. The demo interface
                     lists the tools but runs none of them, naming the command
-                    to use in a terminal instead. New on main, next release.
+                    to use in a terminal instead. New in 0.4.0.
                   </p>
                   <p>
                     Prefer text? <code>clinic check</code> prints the same report
@@ -651,7 +656,7 @@ export default function Docs() {
                     and the ports it lists as open. When an active firewall
                     likely blocks a listener missing from its open list, net
                     says so, so a shielded service does not read as exposed.
-                    New on main, next release.
+                    New in 0.4.0.
                   </p>
                   <CopyLine command="clinic net --all" />
                   <h3>clinic space</h3>
@@ -669,8 +674,7 @@ export default function Docs() {
                     known resident: files deleted while a program still holds
                     them open, which the deleted-open check identifies with
                     the restart command that frees their space. It reads and
-                    reports; it deletes nothing. New on main,
-                    next release.
+                    reports; it deletes nothing. New in 0.4.0.
                   </p>
                   <CopyLine command="clinic space ~/Downloads" />
                   <h3>clinic boot</h3>
@@ -682,7 +686,7 @@ export default function Docs() {
                     that held the boot up, and any failed units. In containers
                     and virtual machines the totals are partial, and the
                     report says so instead of inventing the rest. New on
-                    main, next release.
+                    0.4.0.
                   </p>
                   <CopyLine command="clinic boot --top 25" />
                   <h3>clinic services</h3>
@@ -693,7 +697,7 @@ export default function Docs() {
                     reported, and honestly missing where accounting is off.
                     A service that is enabled but stopped reads as on-demand,
                     not broken. Failed services are named, including unit
-                    files systemd refused to load. New on main, next release.
+                    files systemd refused to load. New in 0.4.0.
                   </p>
                   <CopyLine command="clinic services --top 30" />
                   <h3>clinic packages</h3>
@@ -709,7 +713,7 @@ export default function Docs() {
                     refresh, and the report says so. Where a manager does not
                     mark what you chose, or keeps no orphan list, the gap is
                     named instead of guessed. The cleanup commands stay with{" "}
-                    <code>clinic check</code>. New on main, next release.
+                    <code>clinic check</code>. New in 0.4.0.
                   </p>
                   <CopyLine command="clinic packages --top 30" />
                   <h3>clinic users</h3>
@@ -725,7 +729,7 @@ export default function Docs() {
                     locked, or empty. An empty password, another root-power
                     account, and passwordless sudo are named as worth a
                     look, with the fixing commands printed, never run. New
-                    on main, next release.
+                    in 0.4.0.
                   </p>
                   <CopyLine command="clinic users --json" />
                   <h3>clinic hardware</h3>
@@ -745,7 +749,7 @@ export default function Docs() {
                     driver. Memory type, speed, and slot layout need
                     administrator access, so that gap is named instead of
                     guessed, and serial numbers are never read. New on
-                    main, next release.
+                    0.4.0.
                   </p>
                   <CopyLine command="clinic hardware" />
                   <h3>clinic history</h3>
@@ -767,7 +771,7 @@ export default function Docs() {
                     kept. Home folders compare only where tracked at
                     both ends; a folder tracked at one end is listed as
                     entering or leaving the tracked set, never as growing
-                    from zero. New on main, next release.
+                    from zero. New in 0.4.0.
                   </p>
                   <CopyLine command="clinic history --flex" />
                   <h3>clinic jobs</h3>
@@ -796,7 +800,7 @@ export default function Docs() {
                     schedules are translated instead while systemd
                     timers carry exact next runs. Other users' crontabs
                     need administrator access and are not read. New on
-                    main, next release.
+                    0.4.0.
                   </p>
                   <CopyLine command="clinic jobs" />
                   <h3>clinic env</h3>
@@ -829,9 +833,43 @@ export default function Docs() {
                     judges the environment the clinic was started
                     from; sudo and cron use their own. The scored
                     PATH findings stay with the checkup. New on
-                    main, next release.
+                    0.4.0.
                   </p>
                   <CopyLine command="clinic env" />
+                  <h3>clinic startup</h3>
+                  <p>
+                    What starts when you log in, explained: why
+                    login feels slow, where a tray program comes
+                    from, or why an app stopped starting by itself.
+                    Every desktop runs autostart entries at login:
+                    small .desktop files in your autostart folder
+                    (~/.config/autostart) and the system ones
+                    (/etc/xdg). Startup reads them the way the
+                    desktop does. Your folder wins file by file
+                    over the system folders: a file with the same
+                    name replaces the system one, and a copy
+                    marked Hidden=true is the standard way
+                    desktops record switching an entry off, so
+                    deleting your copy would switch the system
+                    entry back on. Entries limited to another
+                    desktop (OnlyShowIn, NotShowIn) do not start
+                    here; when the current desktop cannot be read,
+                    as over a bare SSH connection, limited entries
+                    are judged as starting and the report says so.
+                    An entry whose program no longer exists, or
+                    whose TryExec check program is missing, starts
+                    nothing, silently, at every login; those dead
+                    entries are named with the entry file to
+                    remove. Login delays an entry asks for are
+                    reported. Startup reads the entry files only:
+                    it never runs the programs they name and
+                    changes nothing. Switching an entry off stays
+                    a desktop settings choice; systemd user
+                    services also start at login and are listed by
+                    clinic services, and work on a schedule is
+                    clinic jobs. New in 0.4.0.
+                  </p>
+                  <CopyLine command="clinic startup" />
                   <h3>clinic bundle</h3>
                   <p>
                     One paste-ready support report, assembled from the
@@ -860,7 +898,7 @@ export default function Docs() {
                     says to review it before posting. It runs a fresh
                     checkup but records no snapshot, like the card and
                     flex runs, so the trend comes from checkups
-                    recorded earlier. New on main, next release.
+                    recorded earlier. New in 0.4.0.
                   </p>
                   <CopyLine command="clinic bundle --out bundle.md" />
                   <h3>Shell completions</h3>
@@ -953,20 +991,19 @@ package-freshness = 10`}
                 <section className="docs-section" id="json" aria-labelledby="json-title">
                   <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
                   <p>
-                    Thirteen commands print JSON: <code>check</code>,{" "}
+                    Fifteen commands print JSON: <code>check</code>,{" "}
                     <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
                     <code>space</code>, <code>boot</code>,{" "}
                     <code>services</code>, <code>packages</code>,{" "}
                     <code>users</code>, <code>hardware</code>,{" "}
                     <code>history</code>, <code>jobs</code>,{" "}
-                    <code>env</code>, and{" "}
-                    <code>bundle</code> (the last
-                    ten new on main, next
-                    release).
+                    <code>env</code>,{" "}
+                    <code>startup</code>, and{" "}
+                    <code>bundle</code> (the last eleven arrived in 0.4.0).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all fourteen) and
+                    <code>schema_version</code> (currently 1 for all fifteen) and
                     versions independently.
                   </p>
                   <CopyLine
