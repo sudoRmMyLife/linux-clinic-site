@@ -101,7 +101,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic space",
-    what: "Where the disk space went: filesystem totals, the biggest folders explained, the largest files, and bytes grouped by kind. Read-only, links unfollowed, one filesystem unless you ask for more. New on main, next release.",
+    what: "Where the disk space went: filesystem totals, the biggest folders explained, the largest files, and bytes grouped by kind. A whole-filesystem scan that falls far short of the used figure points at the space no folder walk can find. Read-only, links unfollowed, one filesystem unless you ask for more. New on main, next release.",
     flags: "--json · --top <n> · --cross-filesystems",
   },
   {
@@ -663,7 +663,13 @@ export default function Docs() {
                     lands in exactly one group. Links are never followed, hard
                     links count once, and mounted drives inside the folder
                     stay out unless you pass <code>--cross-filesystems</code>.
-                    It reads and reports; it deletes nothing. New on main,
+                    When a scan covers a whole filesystem and the counted
+                    bytes fall far short of the space the filesystem reports
+                    as used, the report names the gap and points at its best
+                    known resident: files deleted while a program still holds
+                    them open, which the deleted-open check identifies with
+                    the restart command that frees their space. It reads and
+                    reports; it deletes nothing. New on main,
                     next release.
                   </p>
                   <CopyLine command="clinic space ~/Downloads" />
