@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, bundle and shell completions, the safety model, the health score, all 23 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 24 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -140,6 +140,11 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
     flags: "--json",
   },
   {
+    cmd: "clinic env",
+    what: "Your shell and search path, explained: PATH folders in order with the risky entries named (empty or relative entries search the current folder; a folder writable by everyone lets anyone plant a command), shadowed commands with the copy that wins, startup files by size, and the standard variables. Only named variables are ever shown; the full environment is never dumped. New on main, next release.",
+    flags: "--json · --top <n>",
+  },
+  {
     cmd: "clinic bundle",
     what: "One paste-ready support report for a forum post or an issue: the health score with its reasons, the machine, the last boot, failed services, updates waiting, accounts as counts only, and the recent error groups. Private details stay out by construction: no account names, no process command lines, no log message text, no network addresses. New on main, next release.",
     flags: "--json · --out <path> · --top <n>",
@@ -165,7 +170,7 @@ const SCORE_ROWS: { area: string; weight: number; covers: string }[] = [
   { area: "Boot time", weight: 20, covers: "Slow boot units with safe-to-disable verdicts" },
   { area: "Failed services", weight: 20, covers: "Failed units and timers that never fire" },
   { area: "Reclaimable junk", weight: 15, covers: "Space that safe fixes can free" },
-  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, firewall state, battery, time settings" },
+  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, firewall state, PATH hygiene, battery, time settings" },
   { area: "Package freshness", weight: 10, covers: "Pending updates, orphans, reboot pending" },
 ];
 
@@ -201,6 +206,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "world-writable", what: "World-writable paths under your home directory." },
       { id: "ports", what: "Listening ports inventory with risky-exposure warnings, TCP and UDP." },
       { id: "firewall", what: "Whether a host firewall (ufw, firewalld, nftables, iptables) actually guards the exposed ports. Installed but off, or no tool found, while ports listen on all interfaces. Report only, with the safe enable commands. New on main, next release." },
+      { id: "env-path", what: "PATH hygiene: PATH unset or empty, empty or relative entries that search the current folder, and PATH folders writable by everyone. Tightening a writable folder in your home is offered as a reversible fix; the rest is report only. New on main, next release." },
       { id: "battery-health", what: "Full-charge capacity against design capacity. Worn batteries below 80 percent are flagged in plain words. Report only." },
       { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
     ],
@@ -265,7 +271,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 23 checks, configuration, and the
+                the safety model, the score, all 24 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -378,9 +384,9 @@ export default function Docs() {
                   </div>
                   <p>
                     Press <code>t</code> and the interface opens the tools
-                    browser: the twelve read-only tools (vitals, logs, net,
+                    browser: the thirteen read-only tools (vitals, logs, net,
                     space, boot, services, packages, users, hardware,
-                    history, jobs, bundle), each with a one-line explanation
+                    history, jobs, env, bundle), each with a one-line explanation
                     and a fuller note for the selected one. Enter runs the
                     selected tool with the same defaults as its subcommand:
                     the interface hands the terminal back while the report
@@ -785,6 +791,39 @@ export default function Docs() {
                     main, next release.
                   </p>
                   <CopyLine command="clinic jobs" />
+                  <h3>clinic env</h3>
+                  <p>
+                    Your shell and search path, explained: why a
+                    command is not found, runs the wrong copy, or
+                    works in one terminal and not another. The PATH
+                    folders come first, in search order, each with
+                    its command count and state. The risky entries
+                    are named: an empty entry (a leading, trailing,
+                    or doubled colon) and a relative entry both
+                    search the folder you happen to be in, so a
+                    planted program can run under a trusted name,
+                    and a folder writable by everyone lets anyone
+                    plant one. Commands found in more than one
+                    folder are listed with the copy that wins;
+                    folders that are the same folder through links
+                    (the merged /bin and /usr/bin) never shadow
+                    themselves. Then your shell against the login
+                    shell in the account record, the startup files
+                    your shell reads by size (contents are never
+                    read, and no shell code is ever run), the
+                    standard variables, the XDG folders with their
+                    resolved paths and permissions, and the umask
+                    translated into the permissions new files and
+                    folders actually get. Only a fixed list of
+                    standard variables is ever shown, by name: the
+                    full environment is never dumped, because
+                    environments routinely carry tokens. The report
+                    judges the environment the clinic was started
+                    from; sudo and cron use their own. The scored
+                    PATH findings stay with the checkup. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic env" />
                   <h3>clinic bundle</h3>
                   <p>
                     One paste-ready support report, assembled from the
@@ -911,14 +950,15 @@ package-freshness = 10`}
                     <code>space</code>, <code>boot</code>,{" "}
                     <code>services</code>, <code>packages</code>,{" "}
                     <code>users</code>, <code>hardware</code>,{" "}
-                    <code>history</code>, <code>jobs</code>, and{" "}
+                    <code>history</code>, <code>jobs</code>,{" "}
+                    <code>env</code>, and{" "}
                     <code>bundle</code> (the last
-                    nine new on main, next
+                    ten new on main, next
                     release).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all thirteen) and
+                    <code>schema_version</code> (currently 1 for all fourteen) and
                     versions independently.
                   </p>
                   <CopyLine
