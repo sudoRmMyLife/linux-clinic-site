@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services and shell completions, the safety model, the health score, all 22 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 25 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -96,7 +96,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic net",
-    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read. Sends no traffic and does no name lookups.",
+    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read, plus whether the host firewall guards the ports. Sends no traffic and does no name lookups.",
     flags: "--json · --all · --limit <n>",
   },
   {
@@ -113,6 +113,41 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
     cmd: "clinic services",
     what: "What is running, and what each service does: running services explained in plain words, memory and processor use where systemd accounting reports it, enabled-but-stopped services read as on-demand rather than broken, and failed services named. New on main, next release.",
     flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic packages",
+    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. Reads local records only and refreshes nothing. New on main, next release.",
+    flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic users",
+    what: "Who can log in, and who holds the keys: personal accounts with password status and administrator rights, last logins, system accounts with login shells, and recent failed logins. Password hashes are never read into the report, only whether a password is set, locked, or empty. New on main, next release.",
+    flags: "--json",
+  },
+  {
+    cmd: "clinic hardware",
+    what: "What this machine is made of: system model and firmware, processor cores and threads, memory and swap, every storage device by kind with the system disk marked, and the graphics devices with the driver in use. Serial numbers are never read. New on main, next release.",
+    flags: "--json",
+  },
+  {
+    cmd: "clinic history",
+    what: "How this machine's health has moved across recorded checkups: the score trend with a fixed-scale sparkline, best, worst, and average, which score areas moved, home folders that grew or shrank, and services and ports that appeared or went away. New on main, next release.",
+    flags: "--json · --flex · --top <n>",
+  },
+  {
+    cmd: "clinic jobs",
+    what: "What runs on a schedule: systemd timers in both scopes with exact next runs, cron entries from the system table, cron.d, your crontab, and the run-parts folders, anacron entries, and the at queue. Every schedule is translated into plain words, and quietly broken jobs are named. New on main, next release.",
+    flags: "--json",
+  },
+  {
+    cmd: "clinic env",
+    what: "Your shell and search path, explained: PATH folders in order with the risky entries named (empty or relative entries search the current folder; a folder writable by everyone lets anyone plant a command), shadowed commands with the copy that wins, startup files by size, and the standard variables. Only named variables are ever shown; the full environment is never dumped. New on main, next release.",
+    flags: "--json · --top <n>",
+  },
+  {
+    cmd: "clinic bundle",
+    what: "One paste-ready support report for a forum post or an issue: the health score with its reasons, the machine, the last boot, failed services, updates waiting, accounts as counts only, and the recent error groups. Private details stay out by construction: no account names, no process command lines, no log message text, no network addresses. New on main, next release.",
+    flags: "--json · --out <path> · --top <n>",
   },
   {
     cmd: "clinic completions",
@@ -133,9 +168,9 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
 const SCORE_ROWS: { area: string; weight: number; covers: string }[] = [
   { area: "Disk pressure", weight: 25, covers: "Filesystem and inode fullness, drive health" },
   { area: "Boot time", weight: 20, covers: "Slow boot units with safe-to-disable verdicts" },
-  { area: "Failed services", weight: 20, covers: "Failed units and timers that never fire" },
+  { area: "Failed services", weight: 20, covers: "Failed units, timers that never fire, programs closed for memory" },
   { area: "Reclaimable junk", weight: 15, covers: "Space that safe fixes can free" },
-  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, battery, time settings" },
+  { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, firewall state, PATH hygiene, battery, time settings" },
   { area: "Package freshness", weight: 10, covers: "Pending updates, orphans, reboot pending" },
 ];
 
@@ -161,6 +196,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "boot-blame", what: "Slow boot units translated into verdicts, like a printer service on a machine with no printer." },
       { id: "failed-units", what: "Failed systemd units, system and user, with the last error line and a likely fix." },
       { id: "timers", what: "Timers that will never fire: broken unit files, enabled but not running, no next run, or firing a missing service." },
+      { id: "oom-kills", what: "Programs closed because memory ran out in the last 7 days: how often, which programs, and when last. One kill is a heads-up, repeated kills score higher. Report only, with swap and workload guidance. New on main, next release." },
       { id: "reboot-required", what: "A kernel or library update is installed and a reboot is still pending." },
     ],
   },
@@ -170,6 +206,8 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "ssh-perms", what: "SSH key and config permissions, with the lock-down fix shown first." },
       { id: "world-writable", what: "World-writable paths under your home directory." },
       { id: "ports", what: "Listening ports inventory with risky-exposure warnings, TCP and UDP." },
+      { id: "firewall", what: "Whether a host firewall (ufw, firewalld, nftables, iptables) actually guards the exposed ports. Installed but off, or no tool found, while ports listen on all interfaces. Report only, with the safe enable commands. New on main, next release." },
+      { id: "env-path", what: "PATH hygiene: PATH unset or empty, empty or relative entries that search the current folder, and PATH folders writable by everyone. Tightening a writable folder in your home is offered as a reversible fix; the rest is report only. New on main, next release." },
       { id: "battery-health", what: "Full-charge capacity against design capacity. Worn batteries below 80 percent are flagged in plain words. Report only." },
       { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
     ],
@@ -234,7 +272,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 22 checks, configuration, and the
+                the safety model, the score, all 25 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -339,11 +377,25 @@ export default function Docs() {
                         <tr><th scope="row"><code>Enter</code></th><td>Preview the fix for the selected finding</td></tr>
                         <tr><th scope="row"><code>u</code></th><td>Undo the last applied fix</td></tr>
                         <tr><th scope="row"><code>r</code></th><td>Rescan</td></tr>
+                        <tr><th scope="row"><code>t</code></th><td>Tools browser</td></tr>
                         <tr><th scope="row"><code>?</code></th><td>Help</td></tr>
                         <tr><th scope="row"><code>q</code></th><td>Quit</td></tr>
                       </tbody>
                     </table>
                   </div>
+                  <p>
+                    Press <code>t</code> and the interface opens the tools
+                    browser: the thirteen read-only tools (vitals, logs, net,
+                    space, boot, services, packages, users, hardware,
+                    history, jobs, env, bundle), each with a one-line explanation
+                    and a fuller note for the selected one. Enter runs the
+                    selected tool with the same defaults as its subcommand:
+                    the interface hands the terminal back while the report
+                    prints, waits for Enter, and returns to the browser, so
+                    several tools can run in one visit. The demo interface
+                    lists the tools but runs none of them, naming the command
+                    to use in a terminal instead. New on main, next release.
+                  </p>
                   <p>
                     Prefer text? <code>clinic check</code> prints the same report
                     and saves a local snapshot, so the next run can tell you what
@@ -592,7 +644,13 @@ export default function Docs() {
                     reachable from the network read as worth a look, with the
                     reason and what would make it fine. Addresses stay numeric.
                     Sockets owned by other users cannot be named without sudo;
-                    the report says when that happens.
+                    the report says when that happens. The report also carries
+                    the host firewall state: whether ufw, firewalld, nftables,
+                    or iptables guards the ports, its default incoming policy,
+                    and the ports it lists as open. When an active firewall
+                    likely blocks a listener missing from its open list, net
+                    says so, so a shielded service does not read as exposed.
+                    New on main, next release.
                   </p>
                   <CopyLine command="clinic net --all" />
                   <h3>clinic space</h3>
@@ -631,6 +689,173 @@ export default function Docs() {
                     files systemd refused to load. New on main, next release.
                   </p>
                   <CopyLine command="clinic services --top 30" />
+                  <h3>clinic packages</h3>
+                  <p>
+                    What is installed, and what it takes up. The count and
+                    total size from the package manager's own figures, how
+                    many packages you chose directly and how many arrived as
+                    dependencies, the biggest packages with a note on what
+                    kind of package each is, orphan packages with their
+                    combined size, and updates waiting in the local lists,
+                    with the security count where apt marks it. Nothing is
+                    refreshed, so the counts are as fresh as your last list
+                    refresh, and the report says so. Where a manager does not
+                    mark what you chose, or keeps no orphan list, the gap is
+                    named instead of guessed. The cleanup commands stay with{" "}
+                    <code>clinic check</code>. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic packages --top 30" />
+                  <h3>clinic users</h3>
+                  <p>
+                    Who can log in, and who holds the keys. Every personal
+                    account with its shell, password status, administrator
+                    rights and how they arrive, last login, sessions open
+                    now, and home folder state, plus system accounts whose
+                    shell allows a login, members of the container-runtime
+                    groups that can control the machine without sudo, and
+                    recent failed login attempts. Password hashes are never
+                    read into the report: only whether a password is set,
+                    locked, or empty. An empty password, another root-power
+                    account, and passwordless sudo are named as worth a
+                    look, with the fixing commands printed, never run. New
+                    on main, next release.
+                  </p>
+                  <CopyLine command="clinic users --json" />
+                  <h3>clinic hardware</h3>
+                  <p>
+                    What this machine is made of. The system maker and
+                    model, board, form factor, and firmware version and
+                    date; the processor with physical cores, threads, and
+                    the highest reported clock; total memory and swap;
+                    every storage device with its model, size, and kind
+                    (NVMe, SSD, spinning hard drive, flash, or virtual
+                    disk), with the disk that holds the system marked; and
+                    the graphics devices with the kernel driver in use and
+                    a plain note on what that driver means. The read names
+                    the parts that decide how the machine feels: a spinning
+                    system disk, a tight memory size, firmware older than
+                    five years, a graphics device on a basic framebuffer
+                    driver. Memory type, speed, and slot layout need
+                    administrator access, so that gap is named instead of
+                    guessed, and serial numbers are never read. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic hardware" />
+                  <h3>clinic history</h3>
+                  <p>
+                    How this machine's health has moved across recorded
+                    checkups. The score trend with a block sparkline on a
+                    fixed 0 to 100 scale, the best, worst, and average
+                    scores, each checkup with its change against the
+                    previous one, which score areas gained or lost points
+                    between the first and latest checkup in the window,
+                    the home folders that grew or shrank the most, and
+                    the enabled services and listening ports that
+                    appeared or went away. The read names the trend in
+                    plain words: improving, declining, or holding steady.
+                    Snapshots are recorded by text checkups, the
+                    interactive interface, and fix runs; JSON, flex, and
+                    card runs do not record one, so scripts stay fast and
+                    free of side effects. Only the last 20 checkups are
+                    kept. Home folders compare only where tracked at
+                    both ends; a folder tracked at one end is listed as
+                    entering or leaving the tracked set, never as growing
+                    from zero. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic history --flex" />
+                  <h3>clinic jobs</h3>
+                  <p>
+                    What runs on a schedule, and whether any of it is
+                    quietly broken. Systemd timers in the system and
+                    user scopes come first, soonest next run first:
+                    what each timer runs, its schedule in plain words,
+                    its exact next and last runs, and its state. Then
+                    cron entries from the system table, /etc/cron.d,
+                    your own crontab, and the run-parts folders, each
+                    schedule translated into plain words: "every day
+                    at 03:30", "every 15 minutes", "on Mondays at
+                    04:00", "at boot". Anacron entries carry their
+                    period in plain words and their start delay, and
+                    the one-off at queue is counted when atq is
+                    installed. The read names the jobs worth a look: a
+                    timer enabled but not running, a timer whose unit
+                    file systemd refused to load, a timer firing a
+                    service that is missing or masked, a schedule line
+                    cron will skip, and a scheduled command whose
+                    program does not exist. Deliberate states stay
+                    quiet: disabled, static, and masked timers are
+                    listed, not flagged. Cron next-run times are not
+                    computed, because cron runs on local time, so cron
+                    schedules are translated instead while systemd
+                    timers carry exact next runs. Other users' crontabs
+                    need administrator access and are not read. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic jobs" />
+                  <h3>clinic env</h3>
+                  <p>
+                    Your shell and search path, explained: why a
+                    command is not found, runs the wrong copy, or
+                    works in one terminal and not another. The PATH
+                    folders come first, in search order, each with
+                    its command count and state. The risky entries
+                    are named: an empty entry (a leading, trailing,
+                    or doubled colon) and a relative entry both
+                    search the folder you happen to be in, so a
+                    planted program can run under a trusted name,
+                    and a folder writable by everyone lets anyone
+                    plant one. Commands found in more than one
+                    folder are listed with the copy that wins;
+                    folders that are the same folder through links
+                    (the merged /bin and /usr/bin) never shadow
+                    themselves. Then your shell against the login
+                    shell in the account record, the startup files
+                    your shell reads by size (contents are never
+                    read, and no shell code is ever run), the
+                    standard variables, the XDG folders with their
+                    resolved paths and permissions, and the umask
+                    translated into the permissions new files and
+                    folders actually get. Only a fixed list of
+                    standard variables is ever shown, by name: the
+                    full environment is never dumped, because
+                    environments routinely carry tokens. The report
+                    judges the environment the clinic was started
+                    from; sudo and cron use their own. The scored
+                    PATH findings stay with the checkup. New on
+                    main, next release.
+                  </p>
+                  <CopyLine command="clinic env" />
+                  <h3>clinic bundle</h3>
+                  <p>
+                    One paste-ready support report, assembled from the
+                    checkup and the tools above. Asking for help usually
+                    means pasting facts: the distro, the kernel, the
+                    hardware, what failed, what the logs say. The bundle
+                    gathers those facts in one Markdown report with the
+                    diagnosis on top: the health score with its
+                    category table and top findings, the machine and
+                    its kernel, how the machine is doing right now,
+                    the last boot, the services with failures named,
+                    the packages with updates waiting, the accounts as
+                    counts only, the scheduled jobs worth a look, the
+                    recent error groups, and the score trend across
+                    recorded checkups. Private details stay out by
+                    construction: no account names or full names, no
+                    process command lines, no log message text, no
+                    network addresses, and no hardware serial numbers
+                    (the clinic never reads them). Home paths are
+                    shortened to ~ (including /var/home paths on
+                    atomic Fedora) and personal user names in the
+                    remaining text, finding ids included, are
+                    replaced, because finding titles can name
+                    files. The bundle's privacy
+                    section lists what is left out, and the bundle
+                    says to review it before posting. It runs a fresh
+                    checkup but records no snapshot, like the card and
+                    flex runs, so the trend comes from checkups
+                    recorded earlier. New on main, next release.
+                  </p>
+                  <CopyLine command="clinic bundle --out bundle.md" />
                   <h3>Shell completions</h3>
                   <p>
                     <code>clinic completions bash</code> (or zsh, or fish)
@@ -721,15 +946,20 @@ package-freshness = 10`}
                 <section className="docs-section" id="json" aria-labelledby="json-title">
                   <SectionHead num="09" kicker="For scripts and CI" title="JSON for scripts" id="json" />
                   <p>
-                    Seven commands print JSON: <code>check</code>,{" "}
+                    Thirteen commands print JSON: <code>check</code>,{" "}
                     <code>vitals</code>, <code>logs</code>, <code>net</code>,{" "}
-                    <code>space</code>, <code>boot</code>, and{" "}
-                    <code>services</code> (the last three new on main, next
+                    <code>space</code>, <code>boot</code>,{" "}
+                    <code>services</code>, <code>packages</code>,{" "}
+                    <code>users</code>, <code>hardware</code>,{" "}
+                    <code>history</code>, <code>jobs</code>,{" "}
+                    <code>env</code>, and{" "}
+                    <code>bundle</code> (the last
+                    ten new on main, next
                     release).
                     Standard output carries exactly one pretty-printed document,
                     so piping it into a parser is always safe; warnings go to
                     standard error. Each document carries{" "}
-                    <code>schema_version</code> (currently 1 for all seven) and
+                    <code>schema_version</code> (currently 1 for all fourteen) and
                     versions independently.
                   </p>
                   <CopyLine
@@ -747,7 +977,7 @@ package-freshness = 10`}
                   <p>
                     The checkup report omits optional fields when they have no
                     value (a finding without a fix has no <code>fix</code> key).
-                    The vitals, logs, and net reports always carry their fields
+                    The other reports always carry their fields
                     and use null for no value. Test for presence in the first,
                     for null in the others. Prose is not part of the contract:
                     titles and explanations may be reworded in any release, so
@@ -877,7 +1107,7 @@ package-freshness = 10`}
                         <tr><th scope="row"><code>~/.config/clinic/config.toml</code></th><td>Legacy configuration, layered under the primary one</td></tr>
                         <tr><th scope="row"><code>~/.local/share/Trash</code></th><td>Default trash directory; fixes land here with restore metadata</td></tr>
                         <tr><th scope="row"><code>~/.local/share/clinic/undo.jsonl</code></th><td>Undo log, one record per applied fix</td></tr>
-                        <tr><th scope="row"><code>~/.local/share/clinic/snapshots.json</code></th><td>Checkup snapshots for change tracking; the last 20 are kept</td></tr>
+                        <tr><th scope="row"><code>~/.local/share/clinic/snapshots.json</code></th><td>Checkup snapshots for change tracking and clinic history; the last 20 are kept</td></tr>
                       </tbody>
                     </table>
                   </div>
