@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 24 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, bundle and shell completions, the safety model, the health score, all 25 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -168,7 +168,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
 const SCORE_ROWS: { area: string; weight: number; covers: string }[] = [
   { area: "Disk pressure", weight: 25, covers: "Filesystem and inode fullness, drive health" },
   { area: "Boot time", weight: 20, covers: "Slow boot units with safe-to-disable verdicts" },
-  { area: "Failed services", weight: 20, covers: "Failed units and timers that never fire" },
+  { area: "Failed services", weight: 20, covers: "Failed units, timers that never fire, programs closed for memory" },
   { area: "Reclaimable junk", weight: 15, covers: "Space that safe fixes can free" },
   { area: "Hygiene", weight: 10, covers: "Permissions, exposed ports, firewall state, PATH hygiene, battery, time settings" },
   { area: "Package freshness", weight: 10, covers: "Pending updates, orphans, reboot pending" },
@@ -196,6 +196,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "boot-blame", what: "Slow boot units translated into verdicts, like a printer service on a machine with no printer." },
       { id: "failed-units", what: "Failed systemd units, system and user, with the last error line and a likely fix." },
       { id: "timers", what: "Timers that will never fire: broken unit files, enabled but not running, no next run, or firing a missing service." },
+      { id: "oom-kills", what: "Programs closed because memory ran out in the last 7 days: how often, which programs, and when last. One kill is a heads-up, repeated kills score higher. Report only, with swap and workload guidance. New on main, next release." },
       { id: "reboot-required", what: "A kernel or library update is installed and a reboot is still pending." },
     ],
   },
@@ -271,7 +272,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 24 checks, configuration, and the
+                the safety model, the score, all 25 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
