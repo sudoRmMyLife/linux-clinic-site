@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 29 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 37 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -96,7 +96,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic net",
-    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read, plus whether the host firewall guards the ports. Sends no traffic and does no name lookups.",
+    what: "Listening ports and active connections explained by process, each listener with an expected or worth-a-look read, plus whether the host firewall guards the ports, whether name lookups (DNS) are configured to work, and whether the SSH server door is guarded. Sends no traffic and sends no test queries.",
     flags: "--json · --all · --limit <n>",
   },
   {
@@ -106,7 +106,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic boot",
-    what: "How the last boot went and where the time went: the phase split with shares, the slowest units explained in plain words, the critical chain, and failed units. Partial totals are called partial in containers and virtual machines. New in 0.4.0.",
+    what: "How the last boot went and where the time went: the phase split with shares, the slowest units explained in plain words, the critical chain, failed units, and whether the startup mount list still names drives that exist. Partial totals are called partial in containers and virtual machines. New in 0.4.0.",
     flags: "--json · --top <n>",
   },
   {
@@ -121,7 +121,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic users",
-    what: "Who can log in, and who holds the keys: personal accounts with password status and administrator rights, last logins, system accounts with login shells, and recent failed logins. Password hashes are never read into the report, only whether a password is set, locked, or empty. New in 0.4.0.",
+    what: "Who can log in, and who holds the keys: personal accounts with password status and administrator rights, last logins, system accounts with login shells, recent failed logins, and faults the account files prove, like an empty password on an account that can sign in. Password hashes are never read into the report, only whether a password is set, locked, or empty. New in 0.4.0.",
     flags: "--json",
   },
   {
@@ -204,6 +204,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "timers", what: "Timers that will never fire: broken unit files, enabled but not running, no next run, or firing a missing service." },
       { id: "oom-kills", what: "Programs closed because memory ran out in the last 7 days: how often, which programs, and when last. One kill is a heads-up, repeated kills score higher. Report only, with swap and workload guidance. New in 0.4.0." },
       { id: "reboot-required", what: "A kernel or library update is installed and a reboot is still pending." },
+      { id: "fstab", what: "The startup mount list judged against the drives and folders that exist: a boot drive missing without nofail, missing swap, a mount folder that does not exist, duplicate mount points. nofail entries may name drives that are not plugged in. Report only, because a wrong fstab edit can stop the machine from booting. New in 0.6.0." },
     ],
   },
   {
@@ -219,6 +220,13 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "hardware-heat", what: "Processor and graphics temperatures: a hot part scores Medium, a warm part Low, one finding per part class from its worst sensor. Drive sensors stay with the drive health check, so one hot drive is never counted twice. Report only: cooling is physical work. New in 0.5.0." },
       { id: "memory-errors", what: "The memory controller's error counters: errors it could not correct score High (back up, test, replace the stick), corrected errors score Low and Medium from 1,000 up. Machines without counters skip with that reason. Report only. New in 0.5.0." },
       { id: "time-locale", what: "Broken timezone links, an unsynchronized clock with NTP off, locales that were never generated." },
+      { id: "accounts", what: "Faults the local account files prove: an empty password on an account that can sign in, a second root-power account, shared user ids, a login shell that does not exist, a machine no account can administer. Deliberate states like passwordless sudo stay unscored and explained. Report only. New in 0.6.0." },
+      { id: "name-lookups", what: "DNS configuration judged from the settings alone, no test queries sent: a dangling resolv.conf, no usable nameserver, the systemd-resolved stub configured while resolved is stopped, localhost missing from the hosts file. Starting an enabled-but-stopped resolved is a reversible fix. New in 0.6.0." },
+      { id: "ssh-server", what: "The SSH server settings read the way sshd reads them: empty passwords permitted, root password sign-in, key sign-in switched off, host key files readable by other accounts. Host keys get a tightening fix with undo; settings stay report only. New in 0.6.0." },
+      { id: "suid-binaries", what: "Privileged programs (setuid and setgid) that other users can replace because the file is writable by its group or by everyone, and privileged programs granting another account's rights from a home or temp folder. The fix removes only the write bits, with undo. New in 0.6.0." },
+      { id: "system-files", what: "The files that decide who is root, judged by permissions: password files readable by every local account, sudo rules writable by group or everyone, files owned by someone other than root. Tightening fixes carry undo; ownership stays report only. New in 0.6.0." },
+      { id: "root-jobs", what: "The files root runs on its own: systemd unit files, cron tables and scheduled scripts, and their folders, scored when other accounts can change them or when they are not owned by root. Tightening fixes carry undo. New in 0.6.0." },
+      { id: "kernel-settings", what: "The kernel's own safety switches, scored only when left open: the kernel log readable by everyone, kernel addresses printed for all, same-user program attachment open, privileged core dumps allowed, the connection flood guard off, routing redirects accepted on a machine that does not forward packets. The fix writes the safe values with undo and prints the lines that make them survive a reboot. New in 0.6.0." },
     ],
   },
   {
@@ -271,7 +279,7 @@ export default function Docs() {
           <div className="chart-inner docs-inner">
             <div className="visit-meta" aria-label="Handbook details">
               <span>Clinic handbook</span>
-              <span>clinic 0.5.0</span>
+              <span>clinic 0.6.0</span>
             </div>
 
             <section className="docs-hero" aria-labelledby="docs-title">
@@ -281,7 +289,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 29 checks, configuration, and the
+                the safety model, the score, all 37 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.

@@ -175,7 +175,7 @@ export default function ClinicVisit() {
           </span>
         </h1>
         <p className="hero2-lead">
-          A gentle health check for Linux: 22 checks, a plain-words diagnosis, and
+          A gentle health check for Linux: 37 checks, a plain-words diagnosis, and
           fixes that always ask first. Nothing changes without your okay.
         </p>
 
@@ -247,7 +247,7 @@ export default function ClinicVisit() {
         </div>
 
         <ul className="hero2-chips" aria-label="Highlights">
-          <li><strong>22</strong> checks</li>
+          <li><strong>37</strong> checks</li>
           <li><strong>0–100</strong> health score</li>
           <li>Dry-run first</li>
           <li>Undo always</li>
