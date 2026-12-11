@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 45 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 46 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -234,6 +234,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "secure-boot", what: "Whether the UEFI firmware verifies the boot chain: switched off, or setup mode with no keys enrolled so nothing is enforced, each score Medium. Report only, with the firmware setup route and the MOK enrollment route for self-built kernels. New in 0.7.0." },
       { id: "disk-encryption", what: "Whether anyone who takes the drive can read what is on it, proven by tracing the storage chain under the root and home filesystems to a LUKS layer or a plain disk. Plain swap scores Low, because it can hold copies of memory. Report only, with the honest limits stated. New in 0.7.0." },
       { id: "temp-folders", what: "The shared temp folders (/tmp, /var/tmp, /dev/shm) judged by permissions alone: writable by everyone without the sticky bit means any local account can delete or replace other accounts' temp files. The fix adds the sticky bit and keeps every other permission, with undo. Arriving in the next release." },
+      { id: "cert-expiry", what: "The TLS certificates your services present, read through openssl for their validity dates: expired or inside three weeks of expiry means renewal has already been failing, so the check flags it before visitors hit browser warnings. Report only, with the commands that show why renewal is failing. Arriving in the next release." },
     ],
   },
   {
@@ -297,7 +298,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 45 checks, configuration, and the
+                the safety model, the score, all 46 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -605,8 +606,8 @@ export default function Docs() {
                 <section className="docs-section" id="checks" aria-labelledby="checks-title">
                   <SectionHead num="06" kicker="The examination" title="What it checks" id="checks" />
                   <p>
-                    Forty-five checks in four families. Forty-two ship in
-                    the current release, 0.7.0; the three marked as arriving
+                    Forty-six checks in four families. Forty-two ship in
+                    the current release, 0.7.0; the four marked as arriving
                     in the next release are already on main and land with
                     it. The five newest in 0.7.0 read the guards
                     that fail silently: the boot chain, the disk itself,
