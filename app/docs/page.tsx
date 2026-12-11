@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 37 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 45 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -81,8 +81,8 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic card",
-    what: "Writes a shareable SVG report card with your penguin mood, category bars, and top findings.",
-    flags: "--term · --out <path> · --demo",
+    what: "Writes a shareable SVG report card with your penguin mood, category bars, and top findings. With --badge it writes a small two-segment score badge for a README or dotfiles repository instead, and prints the Markdown embed line for you. New in 0.7.0.",
+    flags: "--term · --badge · --out <path> · --demo",
   },
   {
     cmd: "clinic vitals",
@@ -116,7 +116,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic packages",
-    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. Reads local records only and refreshes nothing. New in 0.4.0.",
+    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. It also names any package source that accepts unsigned packages, with its setting and file. Reads local records only and refreshes nothing. New in 0.4.0; the trust summary arrives in the next release.",
     flags: "--json · --top <n>",
   },
   {
@@ -205,6 +205,9 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "oom-kills", what: "Programs closed because memory ran out in the last 7 days: how often, which programs, and when last. One kill is a heads-up, repeated kills score higher. Report only, with swap and workload guidance. New in 0.4.0." },
       { id: "reboot-required", what: "A kernel or library update is installed and a reboot is still pending." },
       { id: "fstab", what: "The startup mount list judged against the drives and folders that exist: a boot drive missing without nofail, missing swap, a mount folder that does not exist, duplicate mount points. nofail entries may name drives that are not plugged in. Report only, because a wrong fstab edit can stop the machine from booting. New in 0.6.0." },
+      { id: "boot-entries", what: "The firmware boot entries judged against the loader files on their EFI system partitions: an entry pointing at a loader that is not there scores by its place in the boot order, worst when no entry the firmware would try points at a loader that exists. Report only, with the efibootmgr and boot loader reinstall routes. New in 0.7.0." },
+      { id: "autostart", what: "Login programs that never start: an autostart entry whose program no longer exists, read through the same classification clinic startup reports, so the tool and the checkup never disagree. A dead entry in your own autostart folder can move to the trash with undo; system entries stay manual, with the per-account off switch named. New in 0.7.0." },
+      { id: "dead-jobs", what: "Scheduled jobs that never run: a cron or anacron command whose program does not exist, so the backup or cleanup quietly never happens, and schedule lines cron will skip, named with file, line, and the reason in plain words. Read through the same classification clinic jobs reports. Arriving in the next release." },
     ],
   },
   {
@@ -227,6 +230,10 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "system-files", what: "The files that decide who is root, judged by permissions: password files readable by every local account, sudo rules writable by group or everyone, files owned by someone other than root. Tightening fixes carry undo; ownership stays report only. New in 0.6.0." },
       { id: "root-jobs", what: "The files root runs on its own: systemd unit files, cron tables and scheduled scripts, and their folders, scored when other accounts can change them or when they are not owned by root. Tightening fixes carry undo. New in 0.6.0." },
       { id: "kernel-settings", what: "The kernel's own safety switches, scored only when left open: the kernel log readable by everyone, kernel addresses printed for all, same-user program attachment open, privileged core dumps allowed, the connection flood guard off, routing redirects accepted on a machine that does not forward packets. The fix writes the safe values with undo and prints the lines that make them survive a reboot. New in 0.6.0." },
+      { id: "credential-perms", what: "Files whose documented purpose is holding secrets (.netrc, .pgpass, AWS credentials, Kubernetes configs, git credential stores, and more) judged by permissions alone, contents never read. A file other accounts can reach is tightened to owner-only with undo; a loose .pgpass is named as ignored by PostgreSQL itself. New in 0.7.0." },
+      { id: "secure-boot", what: "Whether the UEFI firmware verifies the boot chain: switched off, or setup mode with no keys enrolled so nothing is enforced, each score Medium. Report only, with the firmware setup route and the MOK enrollment route for self-built kernels. New in 0.7.0." },
+      { id: "disk-encryption", what: "Whether anyone who takes the drive can read what is on it, proven by tracing the storage chain under the root and home filesystems to a LUKS layer or a plain disk. Plain swap scores Low, because it can hold copies of memory. Report only, with the honest limits stated. New in 0.7.0." },
+      { id: "temp-folders", what: "The shared temp folders (/tmp, /var/tmp, /dev/shm) judged by permissions alone: writable by everyone without the sticky bit means any local account can delete or replace other accounts' temp files. The fix adds the sticky bit and keeps every other permission, with undo. Arriving in the next release." },
     ],
   },
   {
@@ -235,6 +242,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "packages", what: "Package cache, orphaned packages, and pending updates, per distro family." },
       { id: "app-packages", what: "Old snap revisions, unused flatpak runtimes, and leftover flatpak app data." },
       { id: "distro-eol", what: "A release past its support end date, or within 90 days of it, so the upgrade can be planned instead of rushed." },
+      { id: "package-trust", what: "Package sources that accept unsigned packages, read from the source configuration of your distro family: apt trusted=yes, dnf or zypper gpgcheck=0, pacman SigLevel Never. Report only, with the exact setting, file, and the key-first repair: install the repository's signing key instead of bypassing it. Arriving in the next release." },
     ],
   },
 ];
@@ -279,7 +287,7 @@ export default function Docs() {
           <div className="chart-inner docs-inner">
             <div className="visit-meta" aria-label="Handbook details">
               <span>Clinic handbook</span>
-              <span>clinic 0.6.0</span>
+              <span>clinic 0.7.0</span>
             </div>
 
             <section className="docs-hero" aria-labelledby="docs-title">
@@ -289,7 +297,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 37 checks, configuration, and the
+                the safety model, the score, all 45 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -414,6 +422,14 @@ export default function Docs() {
                     to use in a terminal instead. New in 0.4.0.
                   </p>
                   <p>
+                    The header also draws your score trend: a sparkline of
+                    the recorded checkups ending at the score on screen, the
+                    movement since the previous checkup with its date, and
+                    your best score in the window. A first checkup says so
+                    plainly instead of drawing a trend from one point. The
+                    trend line is new in 0.7.0.
+                  </p>
+                  <p>
                     Prefer text? <code>clinic check</code> prints the same report
                     and saves a local snapshot, so the next run can tell you what
                     changed: disk growth, newly enabled services, new listeners,
@@ -464,6 +480,11 @@ export default function Docs() {
                     Two sharing shortcuts: <code>clinic check --flex</code> prints a
                     one-line score summary made for posts and chat, and{" "}
                     <code>clinic card --term</code> prints a compact text card.
+                    For a README, <code>clinic card --badge</code> writes a small
+                    score badge (penguin, score, and mood, with the movement
+                    since your last recorded checkup) and prints the Markdown
+                    line to paste. A badge is a snapshot from the run that made
+                    it, not a live feed. New in 0.7.0.
                     Need a PNG from the SVG card?{" "}
                     <code>rsvg-convert clinic-card.svg -o clinic-card.png</code>.
                   </p>
@@ -584,7 +605,13 @@ export default function Docs() {
                 <section className="docs-section" id="checks" aria-labelledby="checks-title">
                   <SectionHead num="06" kicker="The examination" title="What it checks" id="checks" />
                   <p>
-                    Twenty-two checks in four families. Each one is read-only,
+                    Forty-five checks in four families. Forty-two ship in
+                    the current release, 0.7.0; the three marked as arriving
+                    in the next release are already on main and land with
+                    it. The five newest in 0.7.0 read the guards
+                    that fail silently: the boot chain, the disk itself,
+                    the firmware boot list, the secret files in your home
+                    folder, and the programs set to start at login. Each one is read-only,
                     explains itself in plain words, states its cost in space,
                     seconds, or risk, and either offers a safe fix or says
                     honestly that there is none. The catalog below is the short
