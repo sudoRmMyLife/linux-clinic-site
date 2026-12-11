@@ -116,7 +116,7 @@ const COMMANDS: { cmd: string; what: string; flags?: string }[] = [
   },
   {
     cmd: "clinic packages",
-    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. It also names any package source that accepts unsigned packages, with its setting and file. Reads local records only and refreshes nothing. New in 0.4.0; the trust summary arrives in the next release.",
+    what: "What is installed, and what it takes up: package count and total size, how many you chose directly, the biggest packages explained by kind, orphans with their combined size, and updates waiting in the local lists. It also names any package source that accepts unsigned packages, with its setting and file. Reads local records only and refreshes nothing. New in 0.4.0; the trust and package state summaries are new in 0.8.0.",
     flags: "--json · --top <n>",
   },
   {
@@ -191,6 +191,8 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "cache-hogs", what: "Oversized folders under ~/.cache, sized before anything moves." },
       { id: "old-kernels", what: "Old kernels with their module and header packages. The running kernel and a fallback always stay; a newer kernel waiting for a reboot is never removed." },
       { id: "smart-health", what: "Drive health from SMART data: failing verdicts, bad sectors, SSD wear, temperature. Report only, with backup guidance." },
+      { id: "raid-health", what: "Software RAID arrays judged by their redundancy: an array running with a member disk missing scores High, naming the disk to replace and any rebuild already running. A whole array under a resync or check stays quiet. Report only, backup first. New in 0.8.0." },
+      { id: "fs-errors", what: "The error records filesystems keep about themselves: an ext4 error count no e2fsck repair has cleared, a btrfs device listed as missing, and btrfs corruption errors, each named by its mount point with the repair route. Report only. New in 0.8.0." },
       { id: "trash", what: "Trash size and age. Emptying old items asks first and says it is permanent." },
       { id: "core-dumps", what: "systemd core dumps taking space." },
       { id: "giant-files", what: "Giant untouched files. Report only; your files are yours to judge." },
@@ -207,7 +209,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "fstab", what: "The startup mount list judged against the drives and folders that exist: a boot drive missing without nofail, missing swap, a mount folder that does not exist, duplicate mount points. nofail entries may name drives that are not plugged in. Report only, because a wrong fstab edit can stop the machine from booting. New in 0.6.0." },
       { id: "boot-entries", what: "The firmware boot entries judged against the loader files on their EFI system partitions: an entry pointing at a loader that is not there scores by its place in the boot order, worst when no entry the firmware would try points at a loader that exists. Report only, with the efibootmgr and boot loader reinstall routes. New in 0.7.0." },
       { id: "autostart", what: "Login programs that never start: an autostart entry whose program no longer exists, read through the same classification clinic startup reports, so the tool and the checkup never disagree. A dead entry in your own autostart folder can move to the trash with undo; system entries stay manual, with the per-account off switch named. New in 0.7.0." },
-      { id: "dead-jobs", what: "Scheduled jobs that never run: a cron or anacron command whose program does not exist, so the backup or cleanup quietly never happens, and schedule lines cron will skip, named with file, line, and the reason in plain words. Read through the same classification clinic jobs reports. Arriving in the next release." },
+      { id: "dead-jobs", what: "Scheduled jobs that never run: a cron or anacron command whose program does not exist, so the backup or cleanup quietly never happens, and schedule lines cron will skip, named with file, line, and the reason in plain words. Read through the same classification clinic jobs reports. New in 0.8.0." },
     ],
   },
   {
@@ -233,8 +235,9 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "credential-perms", what: "Files whose documented purpose is holding secrets (.netrc, .pgpass, AWS credentials, Kubernetes configs, git credential stores, and more) judged by permissions alone, contents never read. A file other accounts can reach is tightened to owner-only with undo; a loose .pgpass is named as ignored by PostgreSQL itself. New in 0.7.0." },
       { id: "secure-boot", what: "Whether the UEFI firmware verifies the boot chain: switched off, or setup mode with no keys enrolled so nothing is enforced, each score Medium. Report only, with the firmware setup route and the MOK enrollment route for self-built kernels. New in 0.7.0." },
       { id: "disk-encryption", what: "Whether anyone who takes the drive can read what is on it, proven by tracing the storage chain under the root and home filesystems to a LUKS layer or a plain disk. Plain swap scores Low, because it can hold copies of memory. Report only, with the honest limits stated. New in 0.7.0." },
-      { id: "temp-folders", what: "The shared temp folders (/tmp, /var/tmp, /dev/shm) judged by permissions alone: writable by everyone without the sticky bit means any local account can delete or replace other accounts' temp files. The fix adds the sticky bit and keeps every other permission, with undo. Arriving in the next release." },
-      { id: "cert-expiry", what: "The TLS certificates your services present, read through openssl for their validity dates: expired or inside three weeks of expiry means renewal has already been failing, so the check flags it before visitors hit browser warnings. Report only, with the commands that show why renewal is failing. Arriving in the next release." },
+      { id: "temp-folders", what: "The shared temp folders (/tmp, /var/tmp, /dev/shm) judged by permissions alone: writable by everyone without the sticky bit means any local account can delete or replace other accounts' temp files. The fix adds the sticky bit and keeps every other permission, with undo. New in 0.8.0." },
+      { id: "cert-expiry", what: "The TLS certificates your services present, read through openssl for their validity dates: expired or inside three weeks of expiry means renewal has already been failing, so the check flags it before visitors hit browser warnings. Report only, with the commands that show why renewal is failing. New in 0.8.0." },
+      { id: "swap-perms", what: "Swap files judged by permissions alone, contents never read: a swap file other accounts can read is readable memory, passwords and keys included. The fix tightens it to owner-only with undo, safe while the file is in use. New in 0.8.0." },
     ],
   },
   {
@@ -243,7 +246,8 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "packages", what: "Package cache, orphaned packages, and pending updates, per distro family." },
       { id: "app-packages", what: "Old snap revisions, unused flatpak runtimes, and leftover flatpak app data." },
       { id: "distro-eol", what: "A release past its support end date, or within 90 days of it, so the upgrade can be planned instead of rushed." },
-      { id: "package-trust", what: "Package sources that accept unsigned packages, read from the source configuration of your distro family: apt trusted=yes, dnf or zypper gpgcheck=0, pacman SigLevel Never. Report only, with the exact setting, file, and the key-first repair: install the repository's signing key instead of bypassing it. Arriving in the next release." },
+      { id: "package-trust", what: "Package sources that accept unsigned packages, read from the source configuration of your distro family: apt trusted=yes, dnf or zypper gpgcheck=0, pacman SigLevel Never. Report only, with the exact setting, file, and the key-first repair: install the repository's signing key instead of bypassing it. New in 0.8.0." },
+      { id: "package-state", what: "A package manager left unable to work by an interrupted upgrade, scored from the manager's own audit: dpkg bad states, a pacman lock with no pacman running, dnf dependency problems. Report only, with the exact repair per state, and clinic packages carries the same summary. New in 0.8.0." },
     ],
   },
 ];
@@ -288,7 +292,7 @@ export default function Docs() {
           <div className="chart-inner docs-inner">
             <div className="visit-meta" aria-label="Handbook details">
               <span>Clinic handbook</span>
-              <span>clinic 0.7.0</span>
+              <span>clinic 0.8.0</span>
             </div>
 
             <section className="docs-hero" aria-labelledby="docs-title">
@@ -606,13 +610,15 @@ export default function Docs() {
                 <section className="docs-section" id="checks" aria-labelledby="checks-title">
                   <SectionHead num="06" kicker="The examination" title="What it checks" id="checks" />
                   <p>
-                    Forty-six checks in four families. Forty-two ship in
-                    the current release, 0.7.0; the four marked as arriving
-                    in the next release are already on main and land with
-                    it. The five newest in 0.7.0 read the guards
-                    that fail silently: the boot chain, the disk itself,
-                    the firmware boot list, the secret files in your home
-                    folder, and the programs set to start at login. Each one is read-only,
+                    Fifty checks in four families, all shipping in the
+                    current release, 0.8.0. The eight newest read the
+                    failures that stay silent while the machine looks
+                    fine: unsigned package sources, a package manager
+                    left unable to work, scheduled jobs that never run,
+                    shared temp folders, certificates whose renewal is
+                    failing, swap files other accounts can read, RAID
+                    arrays that lost their safety net, and filesystem
+                    error records no repair has cleared. Each one is read-only,
                     explains itself in plain words, states its cost in space,
                     seconds, or risk, and either offers a safe fix or says
                     honestly that there is none. The catalog below is the short
