@@ -301,7 +301,7 @@ export default function Docs() {
           <div className="chart-inner docs-inner">
             <div className="visit-meta" aria-label="Handbook details">
               <span>Clinic handbook</span>
-              <span>clinic 0.8.0</span>
+              <span>clinic 0.9.0</span>
             </div>
 
             <section className="docs-hero" aria-labelledby="docs-title">
@@ -619,15 +619,17 @@ export default function Docs() {
                 <section className="docs-section" id="checks" aria-labelledby="checks-title">
                   <SectionHead num="06" kicker="The examination" title="What it checks" id="checks" />
                   <p>
-                    Fifty checks in four families, all shipping in the
-                    current release, 0.8.0. The eight newest read the
-                    failures that stay silent while the machine looks
-                    fine: unsigned package sources, a package manager
-                    left unable to work, scheduled jobs that never run,
-                    shared temp folders, certificates whose renewal is
-                    failing, swap files other accounts can read, RAID
-                    arrays that lost their safety net, and filesystem
-                    error records no repair has cleared. Each one is read-only,
+                    Fifty-nine checks in four families, all shipping
+                    in the current release, 0.9.0. The nine newest
+                    read configuration that quietly stops working:
+                    kernel drivers that cannot load, sudo rules sudo
+                    itself refuses, sign-in stacks naming missing
+                    pieces, kernels without a working early-boot
+                    image, enabled services that cannot start, kernel
+                    settings that never take effect, boot module
+                    requests that never load, device rules that never
+                    take effect, and encrypted drives that will not
+                    unlock. Each one is read-only,
                     explains itself in plain words, states its cost in space,
                     seconds, or risk, and either offers a safe fix or says
                     honestly that there is none. The catalog below is the short
