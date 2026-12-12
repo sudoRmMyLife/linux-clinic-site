@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 50 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 59 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -210,6 +210,12 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "boot-entries", what: "The firmware boot entries judged against the loader files on their EFI system partitions: an entry pointing at a loader that is not there scores by its place in the boot order, worst when no entry the firmware would try points at a loader that exists. Report only, with the efibootmgr and boot loader reinstall routes. New in 0.7.0." },
       { id: "autostart", what: "Login programs that never start: an autostart entry whose program no longer exists, read through the same classification clinic startup reports, so the tool and the checkup never disagree. A dead entry in your own autostart folder can move to the trash with undo; system entries stay manual, with the per-account off switch named. New in 0.7.0." },
       { id: "dead-jobs", what: "Scheduled jobs that never run: a cron or anacron command whose program does not exist, so the backup or cleanup quietly never happens, and schedule lines cron will skip, named with file, line, and the reason in plain words. Read through the same classification clinic jobs reports. New in 0.8.0." },
+      { id: "kernel-modules", what: "Kernel drivers that cannot load: a DKMS driver with no build for the newest installed kernel, a running kernel with no module folder, modules present with no index. Report only, with the exact dkms and depmod routes. New in 0.9.0." },
+      { id: "initramfs", what: "Every kernel in /boot paired with its early-boot image: a missing, empty, or truncated image scores only on proven evidence, High when the running or newest kernel is affected. Report only, with the rebuild route per family, and clinic boot carries the same summary. New in 0.9.0." },
+      { id: "unit-programs", what: "Enabled systemd services whose program was uninstalled or moved, whose program cannot run, or whose enable link points at a unit file that is gone, scored before the failure lands at the next boot, login, or restart. Masked and condition-guarded services stay quiet. Report only, and clinic services carries the same summary. New in 0.9.0." },
+      { id: "sysctl-config", what: "Kernel settings written for boot that never take effect: a line naming a setting this kernel does not have, a malformed line the loader skips, a settings file whose name does not end in .conf so the loader never reads it. Report only, and clinic boot carries the same summary. New in 0.9.0." },
+      { id: "modules-load", what: "The kernel modules requested at boot judged against the running kernel's own module index: a request naming a module this kernel does not have, and a request file the loader never reads, named instead of failing in silence at every boot. Report only, and clinic boot carries the same summary. New in 0.9.0." },
+      { id: "crypttab", what: "The encrypted drives set to unlock at boot judged against the devices and key paths that exist: a replaced drive's stale UUID, a deleted key file, a moved detached header, caught before the next boot stalls at a passphrase prompt. Key file contents are never read. Report only, and clinic boot carries the same summary. New in 0.9.0." },
     ],
   },
   {
@@ -238,6 +244,9 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "temp-folders", what: "The shared temp folders (/tmp, /var/tmp, /dev/shm) judged by permissions alone: writable by everyone without the sticky bit means any local account can delete or replace other accounts' temp files. The fix adds the sticky bit and keeps every other permission, with undo. New in 0.8.0." },
       { id: "cert-expiry", what: "The TLS certificates your services present, read through openssl for their validity dates: expired or inside three weeks of expiry means renewal has already been failing, so the check flags it before visitors hit browser warnings. Report only, with the commands that show why renewal is failing. New in 0.8.0." },
       { id: "swap-perms", what: "Swap files judged by permissions alone, contents never read: a swap file other accounts can read is readable memory, passwords and keys included. The fix tightens it to owner-only with undo, safe while the file is in use. New in 0.8.0." },
+      { id: "sudo-config", what: "The sudo rules judged the way sudo reads them, with visudo run read-only: a syntax error locks the owner out of sudo while the machine otherwise looks fine, named by file and line, plus a missing rules file and the permission gap sudo rejects. Report only, and clinic users carries the same verdict. New in 0.9.0." },
+      { id: "pam-config", what: "The PAM sign-in stacks judged the way PAM reads them: a required module that no longer exists, a missing included file, or a stack with no module left that could pass scores High, because sign-in then fails even with a correct password. Report only, and clinic users carries the same summary. New in 0.9.0." },
+      { id: "udev-rules", what: "Admin-written device rules judged for helper programs that no longer exist or cannot run, and rule files the loader never reads because the name does not end in .rules. Vendor rules stay quiet, since they ship for hardware a machine may not have. Report only, and clinic hardware carries the same summary. New in 0.9.0." },
     ],
   },
   {
@@ -302,7 +311,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 50 checks, configuration, and the
+                the safety model, the score, all 59 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
