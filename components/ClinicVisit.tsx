@@ -34,8 +34,8 @@ const INSTALL_METHODS: InstallMethod[] = [
   {
     id: "aur",
     label: "AUR",
-    command: "yay -S linux-clinic",
-    note: "The PKGBUILD lives in the repo under packaging/ while the AUR submission is on its way.",
+    command: "git clone https://github.com/sudoRmMyLife/linux-clinic",
+    note: "The AUR package is ready in packaging/aur and will be submitted when AUR registration reopens. Until then, build the PKGBUILD from the repo.",
   },
 ];
 
@@ -175,7 +175,7 @@ export default function ClinicVisit() {
           </span>
         </h1>
         <p className="hero2-lead">
-          A gentle health check for Linux: 59 checks, a plain-words diagnosis, and
+          A gentle health check for Linux: 63 checks, a plain-words diagnosis, and
           fixes that always ask first. Nothing changes without your okay.
         </p>
 
@@ -247,7 +247,7 @@ export default function ClinicVisit() {
         </div>
 
         <ul className="hero2-chips" aria-label="Highlights">
-          <li><strong>59</strong> checks</li>
+          <li><strong>63</strong> checks</li>
           <li><strong>0–100</strong> health score</li>
           <li>Dry-run first</li>
           <li>Undo always</li>

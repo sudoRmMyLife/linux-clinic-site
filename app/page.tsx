@@ -15,7 +15,7 @@ const jsonLd = {
   installUrl: "https://linux-clinic.vercel.app/install.sh",
   license: "https://opensource.org/license/mit",
   isAccessibleForFree: true,
-  softwareVersion: "0.9.0",
+  softwareVersion: "1.0.1",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -51,7 +51,7 @@ const faqLd = {
       name: "Is Linux Clinic safe to run on my system?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. Looking changes nothing: the checkup only reads. Every fix is previewed first with the exact command it would run, files go to the trash instead of being deleted, and each fix can be undone. Nothing is removed without your approval.",
+        text: "Yes. Looking changes nothing: the checkup only reads. Every fix is previewed first with the exact command it would run, files go to the trash instead of being deleted, and fixes are undoable, with the few permanent ones, like vacuuming old journal entries, labeled and warned about first. Nothing is removed without your approval.",
       },
     },
     {
@@ -95,7 +95,7 @@ const steps = [
   {
     number: "3",
     title: "Treat gently",
-    text: "You approve each fix after seeing the exact command. If you change your mind, undo puts it back.",
+    text: "You approve each fix after seeing the exact command. If you change your mind, undo puts it back, and permanent fixes warn you first.",
   },
 ];
 
@@ -134,6 +134,28 @@ export default function Home() {
           <div className="chart-inner">
             <ClinicVisit />
 
+            <section className="demo-visit" aria-labelledby="demo-title">
+              <div className="section-heading">
+                <p className="section-kicker">See a visit</p>
+                <h2 id="demo-title">Watch the score climb</h2>
+              </div>
+              <figure className="demo-frame">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/demo.gif"
+                  width={956}
+                  height={762}
+                  loading="lazy"
+                  alt="Linux Clinic demo: the checkup at 54 out of 100, two fixes previewed with their exact commands and applied so the score climbs to 56, then 58, one fix undone, then the tools browser"
+                />
+                <figcaption>
+                  Demo data, real clinic. Every fix shows its exact commands
+                  first, and undo puts it back. Try it yourself with{" "}
+                  <code>clinic demo</code>.
+                </figcaption>
+              </figure>
+            </section>
+
             <section className="checkup" aria-labelledby="checkup-title">
               <div className="section-heading">
                 <p className="section-kicker">Doctor&apos;s notes</p>
@@ -157,7 +179,8 @@ export default function Home() {
               <div className="safety-note">
                 <p>
                   Every fix is previewed first. Deleted files go to the trash, not the
-                  void. Anything can be undone. Your documents are never touched.
+                  void. Fixes are undoable, and the few permanent ones say so
+                  before they run. Your documents are never touched.
                 </p>
                 <p className="margin-note" aria-hidden="true">
                   this part is my favorite
@@ -206,8 +229,9 @@ export default function Home() {
                   <p>
                     Yes. Looking changes nothing: the checkup only reads. Every fix
                     is previewed first with the exact command it would run, files go
-                    to the trash instead of being deleted, and each fix can be
-                    undone. Nothing is removed without your approval.
+                    to the trash instead of being deleted, and fixes are
+                    undoable, with the few permanent ones labeled and warned
+                    about first. Nothing is removed without your approval.
                   </p>
                 </div>
                 <div className="faq-item">

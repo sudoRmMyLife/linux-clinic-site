@@ -1,4 +1,4 @@
-# Linux Clinic landing page — design direction
+# Linux Clinic landing page: design direction
 
 Direction: a warm paper patient chart for a Linux vet visit. The page is one
 continuous chart sheet: patient strip, prescription pad, symptom rows, doctor's

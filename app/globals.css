@@ -2084,3 +2084,29 @@ h1 {
     padding: 12px 13px;
   }
 }
+
+/* ---------- demo visit ---------- */
+.demo-visit {
+  margin-top: 64px;
+}
+
+.demo-frame {
+  margin: 24px auto 0;
+  max-width: 860px;
+}
+
+.demo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(23, 42, 48, 0.22);
+}
+
+.demo-frame figcaption {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}

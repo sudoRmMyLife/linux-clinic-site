@@ -5,7 +5,7 @@ import Penguin, { PenguinMark } from "@/components/Penguin";
 export const metadata: Metadata = {
   title: "Linux Clinic docs: install, commands, safety, configuration, JSON",
   description:
-    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 59 checks, configuration, and the JSON contract for scripts and CI.",
+    "The Linux Clinic handbook: install the Linux health check, run your first checkup, learn every command including space, boot, services, packages, users, hardware, history, jobs, env, startup, bundle and shell completions, the safety model, the health score, all 63 checks, configuration, and the JSON contract for scripts and CI.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "article",
@@ -186,6 +186,7 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "disk-pressure", what: "Filesystem and inode fullness, per mount." },
       { id: "deleted-open", what: "Deleted files that running programs still hold open: the disk space no folder walk can find, with the holding programs named and the exact restart command for services. Report only. New in 0.4.0." },
       { id: "journal-size", what: "systemd journal size, with a vacuum fix that asks first." },
+      { id: "logrotate", what: "Log rotation rules judged against the files that exist: stale paths, missing includes, duplicate log entries, rotate scripts whose helper is gone. Log contents are never read. Report only, and clinic logs carries the same summary. New in 1.0.0." },
       { id: "docker-space", what: "Dangling images, build cache, and unused volumes. Running containers and named volumes stay untouched." },
       { id: "dev-artifacts", what: "Idle node_modules, target, and .venv graveyards in projects nobody has touched." },
       { id: "cache-hogs", what: "Oversized folders under ~/.cache, sized before anything moves." },
@@ -215,7 +216,8 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "unit-programs", what: "Enabled systemd services whose program was uninstalled or moved, whose program cannot run, or whose enable link points at a unit file that is gone, scored before the failure lands at the next boot, login, or restart. Masked and condition-guarded services stay quiet. Report only, and clinic services carries the same summary. New in 0.9.0." },
       { id: "sysctl-config", what: "Kernel settings written for boot that never take effect: a line naming a setting this kernel does not have, a malformed line the loader skips, a settings file whose name does not end in .conf so the loader never reads it. Report only, and clinic boot carries the same summary. New in 0.9.0." },
       { id: "modules-load", what: "The kernel modules requested at boot judged against the running kernel's own module index: a request naming a module this kernel does not have, and a request file the loader never reads, named instead of failing in silence at every boot. Report only, and clinic boot carries the same summary. New in 0.9.0." },
-      { id: "crypttab", what: "The encrypted drives set to unlock at boot judged against the devices and key paths that exist: a replaced drive's stale UUID, a deleted key file, a moved detached header, caught before the next boot stalls at a passphrase prompt. Key file contents are never read. Report only, and clinic boot carries the same summary. New in 0.9.0." },
+      { id: "crypttab", what: "The encrypted drives set to unlock at boot judged against the devices and key paths that exist: a replaced drive's stale UUID, a deleted key file, a moved detached header, caught before the next boot stalls at a passphrase prompt. Key file contents are never read. A key file other accounts can read scores by its real exposure, with a tightening fix and undo. The list itself is report only, and clinic boot carries the same summary. New in 0.9.0, key permissions in 1.0.0." },
+      { id: "tmpfiles", what: "The rules that create runtime folders and files at boot judged the way systemd reads them: unknown types, missing or relative paths, bad modes and ages, accounts that do not exist. Report only, and clinic boot carries the same summary. New in 1.0.0." },
     ],
   },
   {
@@ -247,6 +249,8 @@ const CHECK_GROUPS: { family: string; checks: { id: string; what: string }[] }[]
       { id: "sudo-config", what: "The sudo rules judged the way sudo reads them, with visudo run read-only: a syntax error locks the owner out of sudo while the machine otherwise looks fine, named by file and line, plus a missing rules file and the permission gap sudo rejects. Report only, and clinic users carries the same verdict. New in 0.9.0." },
       { id: "pam-config", what: "The PAM sign-in stacks judged the way PAM reads them: a required module that no longer exists, a missing included file, or a stack with no module left that could pass scores High, because sign-in then fails even with a correct password. Report only, and clinic users carries the same summary. New in 0.9.0." },
       { id: "udev-rules", what: "Admin-written device rules judged for helper programs that no longer exist or cannot run, and rule files the loader never reads because the name does not end in .rules. Vendor rules stay quiet, since they ship for hardware a machine may not have. Report only, and clinic hardware carries the same summary. New in 0.9.0." },
+      { id: "sysusers", what: "The rules that create system users and groups judged the way systemd-sysusers reads them: bad names, ids, ranges, memberships, and shells that do not exist. Report only, and clinic users carries the same summary. New in 1.0.0." },
+      { id: "login-config", what: "Account lookup sources and new-account defaults judged against this machine: doubled database lines, missing NSS modules, unreadable action clauses, and login.defs values their readers cannot honor. Report only, and clinic users carries the same summary. New in 1.0.0." },
     ],
   },
   {
@@ -301,7 +305,7 @@ export default function Docs() {
           <div className="chart-inner docs-inner">
             <div className="visit-meta" aria-label="Handbook details">
               <span>Clinic handbook</span>
-              <span>clinic 0.9.0</span>
+              <span>clinic 1.0.1</span>
             </div>
 
             <section className="docs-hero" aria-labelledby="docs-title">
@@ -311,7 +315,7 @@ export default function Docs() {
               </h1>
               <p className="lead">
                 Everything a patient, or a script, needs to know: install, commands,
-                the safety model, the score, all 59 checks, configuration, and the
+                the safety model, the score, all 63 checks, configuration, and the
                 JSON contract. The short version lives in <code>clinic --help</code>;
                 the full manual page ships with the native packages as{" "}
                 <code>man clinic</code>.
@@ -619,9 +623,10 @@ export default function Docs() {
                 <section className="docs-section" id="checks" aria-labelledby="checks-title">
                   <SectionHead num="06" kicker="The examination" title="What it checks" id="checks" />
                   <p>
-                    Fifty-nine checks in four families, all shipping
-                    in the current release, 0.9.0. The nine newest
-                    read configuration that quietly stops working:
+                    Sixty-three checks in four families, all shipping
+                    in the current release, 1.0.1. The newest read
+                    configuration that
+                    quietly stops working:
                     kernel drivers that cannot load, sudo rules sudo
                     itself refuses, sign-in stacks naming missing
                     pieces, kernels without a working early-boot
